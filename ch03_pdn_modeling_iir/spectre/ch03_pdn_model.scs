@@ -1,0 +1,57 @@
+simulator lang=spectre
+global 0
+
+// ============================================================================
+// Chapter 03: Multi-Stage RLC Power Delivery Network (PDN) Model
+// Exact Circuit Topology & Transfer Function of VLSI_Shan Fig. 5:
+//
+//   H_PDN(s) = I_Load(s) / I_Core(s)
+//            = (1 + s*R_C*C_O)*(1 + s*R_D*C_D)
+//              / [ (1 + s*R_1*C_O + s^2*L_1*C_O) * (1 + s*R_2*C_D + s^2*L_2*C_D) ]
+//
+//   where:
+//     - Off-chip decoupling cap C_O = 8.6 uF (two 4.3 uF MLCCs), ESR R_C = 13.5 mOhm
+//     - PCB/interposer/VR-output trace L_1, R_L  (R_1 = R_L + R_C)
+//     - Package + bonding-wire inductance L_2, resistance R_P
+//     - On-die decoupling cap C_D, on-die grid ESR R_D  (R_2 = R_D + R_P)
+//
+// Analyses:
+//   - ac1:   10 kHz to 1 GHz frequency response H_PDN(j*2*pi*f) & PDN impedance Z_PDN(f)
+//   - tran1: Unit step response (I_Core: 0 -> 1 A) & realistic 0.81 A / 66 ns load transient
+// ============================================================================
+
+parameters co_val=8.6u rc_val=13.5m
+parameters l1_val=1.6n rl_val=5.0m
+parameters l2_val=0.8n rp_val=25.0m
+parameters cd_val=14.0n rd_val=30.0m
+parameters i_step=1.0 t_rise=5n t_stop=0.8u
+
+// Left boundary: Ideal voltage-stiff DC-DC output node (for pure PDN current transfer H_PDN)
+// Zero-volt source v_iload_probe directly measures I_Load(s) & I_Load(t)!
+v_dcdc (v_dc 0) vsource dc=0.90
+v_iload_probe (v_dc n_l1) vsource dc=0
+
+// --- Stage 1: PCB/Board Trace (L_1, R_L) + Off-Chip Decap Bank (C_O, R_C) ---
+l1_pcb (n_l1 n_rl1) inductor l=l1_val
+r1_pcb (n_rl1 v_o)  resistor r=rl_val
+
+co_cap (v_o co_esr) capacitor c=co_val ic=0.90
+rc_esr (co_esr 0)   resistor  r=rc_val
+
+// --- Stage 2: Package / Bonding Wire (L_2, R_P) + On-Die Decap (C_D, R_D) ---
+l2_pkg (v_o n_rp)    inductor l=l2_val
+rp_pkg (n_rp v_core) resistor r=rp_val
+
+cd_die (v_core cd_esr) capacitor c=cd_val ic=0.90
+rd_esr (cd_esr 0)      resistor  r=rd_val
+
+// --- Core Current Stimulus (AC magnitude = 1 A for exact H_PDN(s) = I_Load / 1 A!) ---
+v_icore_probe (v_core ic_in) vsource dc=0
+i_core (ic_in 0) isource dc=0 mag=1.0 type=pwl wave=[0 0 10n 0 (10n+t_rise) i_step t_stop i_step]
+
+ic v_o=0.90 v_core=0.90 co_esr=0 cd_esr=0
+
+save v_iload_probe:p v_icore_probe:p v_o v_core
+
+ac1   ac start=10k stop=1G dec=40
+tran1 tran stop=t_stop maxstep=0.5n errpreset=moderate

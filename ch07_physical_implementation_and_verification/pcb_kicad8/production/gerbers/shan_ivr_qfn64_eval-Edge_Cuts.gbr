@@ -1,0 +1,15 @@
+G04 shan_ivr_qfn64_eval - Profile,NP*
+G04 Generated in RS-274X Metric (4.6) Format*
+%FSLAX46Y46*%
+%MOMM*%
+%TF.FileFunction,Profile,NP*%
+%TF.GenerationSoftware,VLSI_Shan,KiCad8Gen,1.0*%
+%LPD*%
+%ADD10C,0.1000*%
+D10*
+X0Y85000000D02*
+X100000000Y85000000D01*
+X100000000Y0D01*
+X0Y0D01*
+X0Y85000000D01*
+M02*

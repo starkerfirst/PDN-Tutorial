@@ -1,0 +1,87 @@
+// ============================================================================
+// spectre_ivr_pex_signoff_template.scs
+// NDA-Clean Post-Layout Spectre APS Signoff Testbench Template
+//
+// Evaluates the Calibre-xRC-extracted 28nm transistor-level `shan_ivr_macro`
+// driving the external 120 nH inductor + QFN-64 4-bondwire package + 6-layer
+// PCB Pi-PDN under 0.81 A / 66 ns AI SoC load steps (Reactive vs Proactive).
+//
+// Run with environment variables set externally:
+//   spectre +aps +postlayout=hpa +mt=8 +lqt 300 \
+//     -I"$PDK_MODEL_DIR" -I"$TAPEOUT_WORK/ivr_pex" \
+//     spectre_ivr_pex_signoff_template.scs
+// ============================================================================
+simulator lang=spectre
+global 0
+
+// Foundry 28nm device models (resolved via -I"$PDK_MODEL_DIR", never committed!)
+include "corner_tt.scs"
+
+// Post-layout Calibre xRC parasitic netlist (resolved via -I"$TAPEOUT_WORK/ivr_pex")
+simulator lang=spice
+.include "shan_ivr_macro_pex.spi"
+simulator lang=spectre
+
+parameters vin=1.8 vo_ref=0.90 tsw=100n
+parameters l_ext=120n r_dcr=0.06 r_pkg_sw=0.03
+parameters c_vr=4.3u r_vr=8.0m co_val=4.3u rc_val=13.5m
+parameters l_pcb_6l=1.567n rl_pcb=2.5m l_pkg_4bw=0.487n rp_pkg=2.5m
+parameters c_die=22.0n r_die=12.0m
+parameters i_low=0.10 i_high=0.91 t_step=2.50u t_edge=66n t_lead=55n
+parameters ff_on=0.9
+
+vpvdd (pvdd18 0) vsource dc=vin
+vav18 (avdd18 0) vsource dc=vin
+vav09 (avdd09 0) vsource dc=0.90
+vref  (vref_in 0) vsource dc=vo_ref
+ibias (avdd18 ibias_in) isource dc=20u
+
+vclk10  (clk_10m 0) vsource type=pulse val0=0 val1=0.9 rise=0.15n fall=0.15n width=10n period=tsw
+vivr_en (ivr_en 0)  vsource dc=0.9
+vff_en  (ff_en 0)   vsource dc=ff_on
+vsen_en (sens_en 0) vsource dc=0
+vsen_ck (sens_clk_ref 0) vsource type=pulse val0=0 val1=0.9 rise=0.1n fall=0.1n width=5n period=10n
+
+// 8-bit proactive current feedforward bus from xPP + APE (0.9V domain)
+vff0 (ff0 0) vsource type=pwl wave=[0 0   (t_step-t_lead) 0   (t_step-t_lead+1n) 0   5.5u 0]
+vff1 (ff1 0) vsource type=pwl wave=[0 0.9 (t_step-t_lead) 0.9 (t_step-t_lead+1n) 0   5.5u 0]
+vff2 (ff2 0) vsource type=pwl wave=[0 0.9 (t_step-t_lead) 0.9 (t_step-t_lead+1n) 0.9 5.5u 0.9]
+vff3 (ff3 0) vsource type=pwl wave=[0 0   (t_step-t_lead) 0   (t_step-t_lead+1n) 0   5.5u 0]
+vff4 (ff4 0) vsource type=pwl wave=[0 0.9 (t_step-t_lead) 0.9 (t_step-t_lead+1n) 0.9 5.5u 0.9]
+vff5 (ff5 0) vsource type=pwl wave=[0 0   (t_step-t_lead) 0   (t_step-t_lead+1n) 0.9 5.5u 0.9]
+vff6 (ff6 0) vsource type=pwl wave=[0 0   (t_step-t_lead) 0   (t_step-t_lead+1n) 0.9 5.5u 0.9]
+vff7 (ff7 0) vsource type=pwl wave=[0 0   (t_step-t_lead) 0   (t_step-t_lead+1n) 0   5.5u 0]
+r_ovr_hz (vff_ext_ovr 0) resistor r=100M
+
+// Post-layout Calibre xRC extracted `shan_ivr_macro`
+xivr ( \
+ pvdd18 sw_die 0 vo avdd18 vc_mon vref_in avdd09 \
+ sc0 sc1 sc2 sc3 sc4 sc5 sc6 sc7 osc_out sens_en v_core pwm_mon \
+ fast_slope ov_flag pgood uv_flag sens_clk_ref clk_10m \
+ ff0 ff1 ff2 ff3 ff4 ff5 ff6 ff7 \
+ ff_en ibias_in ivr_en vff_ext_ovr ) shan_ivr_macro
+
+// QFN-64 4-Bondwire SW + External 120 nH Coilcraft Inductor + 6-Layer PCB Pi-PDN
+r_pkg  (sw_die sw_l)   resistor  r=r_pkg_sw
+l_pkg  (sw_l sw)       inductor  l=l_pkg_4bw ic=i_low
+l_buck (sw l_mid)      inductor  l=l_ext     ic=i_low
+r_ind  (l_mid vo)      resistor  r=r_dcr
+
+cvr_cap (vo cvr_int)   capacitor c=c_vr   ic=vo_ref
+rvr_esr (cvr_int 0)    resistor  r=r_vr
+l1_pcb  (vo n_rl1)     inductor  l=l_pcb_6l ic=i_low
+r1_pcb  (n_rl1 v_pcb)  resistor  r=rl_pcb
+co_cap  (v_pcb co_int) capacitor c=co_val ic=vo_ref
+rc_esr  (co_int 0)     resistor  r=rc_val
+l2_pkg  (v_pcb n_rp)   inductor  l=l_pkg_4bw ic=i_low
+r2_pkg  (n_rp v_core)  resistor  r=rp_pkg
+cd_die  (v_core cd_i)  capacitor c=c_die  ic=vo_ref
+rd_esr  (cd_i 0)       resistor  r=r_die
+
+// Dynamic 0.81 A / 66 ns Load Step + 10 ns Wakeup Burst
+v_icm (n_icm 0) vsource type=pwl wave=[0 i_low t_step i_low (t_step+t_edge) i_high 5.5u i_high]
+g_ld  (v_core 0 n_icm 0) vccs gm=1.0
+
+save vo v_pcb v_core sw_die vc_mon pwm_mon pgood ov_flag uv_flag
+tran1 tran stop=5.5u maxstep=1n errpreset=moderate
+options1 options temp=25

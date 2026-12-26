@@ -1,0 +1,39 @@
+// ============================================================================
+// Periodic Artificial Slope Compensation Ramp Generator (Verilog-A)
+// Essential in Peak Current Mode Control (PCMC) whenever Duty Cycle D > 0.5
+// (e.g., Vo = 1.0 - 1.3 V from Vin = 1.8 V -> D = 0.56 - 0.72 > 0.5!).
+//
+// Physics:
+//   Without artificial ramp (m_a = 0), any tiny perturbation in IL grows by
+//   factor (-D / (1 - D)) each cycle -> period-doubling subharmonic oscillation!
+//   Adding ramp slope m_a >= 0.5 * Ri * (Vo / L) unconditionally damps it.
+// ============================================================================
+`include "constants.vams"
+`include "disciplines.vams"
+
+module slope_ramp(clk, v_ramp);
+    input clk;
+    output v_ramp;
+    electrical clk, v_ramp;
+
+    parameter real vdd      = 1.8;
+    parameter real fsw      = 10.0e6;
+    parameter real m_a      = 4.0e6;   // Artificial ramp slope [V/s] (e.g. 0.4V per 100ns)
+    parameter real t_reset  = 1.0e-9;
+
+    real t_clk_rise, v_raw, tsw;
+
+    analog begin
+        tsw = 1.0 / fsw;
+        @(initial_step) begin
+            t_clk_rise = 0.0;
+        end
+        @(cross(V(clk) - 0.5 * vdd, +1, 1e-12)) begin
+            t_clk_rise = $abstime;
+        end
+
+        // Linear ramp starting from 0 at each rising clock edge
+        v_raw = m_a * max(0.0, min($abstime - t_clk_rise, tsw));
+        V(v_ramp) <+ slew(v_raw, 1e10, -2e9);
+    end
+endmodule

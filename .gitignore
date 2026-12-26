@@ -1,0 +1,65 @@
+# Temporary EDA simulation & scratch directories
+tmp_sim/
+*.raw/
+*.raw
+xcelium.d/
+INCA_libs/
+ahdl_cache/
+*.trn
+*.dsn
+*.shm/
+*.vcd
+*.fsdb
+waves.shm/
+xrun.history
+xrun.log
+spectre.log
+*.ic
+*.fc
+*.measure
+*.chi
+
+# Python & Jupyter caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+
+# LaTeX / PDF build intermediates
+_nb_imgs/
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.tex
+
+# Foundry NDA / Tapeout binary artifacts (must NEVER be committed to public Git)
+*.gds
+*.gds.gz
+*.oas
+*.db
+*.lib
+*.lef
+*.tlef
+*.spef
+*.spef.gz
+*.sdf
+*.def
+*.def.gz
+*.cdl
+*.spi
+*.pex.netlist*
+*.drc.results
+*.lvs.report
+
+# OS / editor scratch files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
+*~

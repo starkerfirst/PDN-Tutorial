@@ -1,0 +1,190 @@
+// ============================================================================
+// Adaptive PDN Emulator (APE) + Event-Driven In-Situ Calibration + DAC (Verilog-A)
+// Mirrors VLSI_Shan Fig. 6 & Fig. 7 inside Cadence Spectre mixed-signal co-sim!
+//
+// Features:
+//   1. 100-MHz 2nd-order discrete IIR filter mapping predicted I_Core[k+1]
+//      -> proactive target I'_Load[k+1] using online estimates (co_hat, rc_hat).
+//   2. Current-steering feedforward DAC: V_FF = k_ff * Ri * (I'_Load - I_base).
+//   3. Event-Driven Window Comparator + Slope Classifier on V_O vs [Vref-Vwin, Vref+Vwin]:
+//      - Classifies Slow Variation (Co-dominated) vs Fast Variation (Rc-dominated)
+//      - Executes exact VLSI_Shan Fig. 6 quadratic closed-form update laws:
+//          Undershoot (Slow): Co[N] = [1 - Co[N-1]*(Vref - VL)/Q_int]^2 * Co[N-1]
+//          Overshoot  (Slow): Co[N] = [1 + Co[N-1]*(VH - Vref)/Q_int]^2 * Co[N-1]
+//          Undershoot (Fast): Rc[N] = [1 + Co[N-1]*(Vref - VL)/Q_int]^2 * Rc[N-1]
+//          Overshoot  (Fast): Rc[N] = [1 - Co[N-1]*(VH - Vref)/Q_int]^2 * Rc[N-1]
+//      - Immediately updates IIR coefficients (b0,b1,b2,a1,a2) on-the-fly!
+// ============================================================================
+`include "constants.vams"
+`include "disciplines.vams"
+
+module ape_cal_dac(v_icore_pred, v_vo, v_iload_pred, v_ff_dac, v_co_est, v_rc_est, v_cal_evt);
+    input  v_icore_pred, v_vo;
+    output v_iload_pred, v_ff_dac, v_co_est, v_rc_est, v_cal_evt;
+    electrical v_icore_pred, v_vo, v_iload_pred, v_ff_dac, v_co_est, v_rc_est, v_cal_evt;
+
+    parameter real fs_ape     = 100.0e6;
+    parameter real v_ref      = 0.90;
+    parameter real v_win      = 10.5e-3;
+    parameter real ri_sen     = 0.50;
+    parameter real k_ff       = 1.35;
+    parameter real i_base_0   = 0.10;
+    parameter real co_init    = 8.6e-6;
+    parameter real rc_init    = 13.5e-3;
+    parameter real l1_nom     = 12.0e-9;
+    parameter real rl_nom     = 8.0e-3;
+    parameter integer cal_en  = 1;
+    parameter real slope_thr  = 110.0e3;  // |dVo/dt| Fast vs Slow threshold [V/s]
+    parameter real cal_hold   = 3.5e-6;
+    parameter real t_arm      = 1.0e-6;
+
+    real Ts, k_tustin;
+    real co_hat, rc_hat;
+    real b0, b1, b2, a1, a2;
+    real x0, x1, x2, y0, y1, y2;
+    real vo_f, vo_f_prev, dvdt_abs;
+    real q_int, t_last_cal, t_step_start;
+    real ratio, fac, d0, r1_est;
+    real peak_err, q_at_trig, trig_dvdt, trig_dt;
+    integer tracking, evt_state, evt_sign, evt_pulse, peak_cnt;
+
+    analog begin
+        Ts = 1.0 / fs_ape;
+        k_tustin = 2.0 / Ts;
+
+        @(initial_step) begin
+            co_hat = co_init;
+            rc_hat = rc_init;
+            r1_est = rl_nom + rc_hat;
+            d0 = 1.0 + k_tustin * r1_est * co_hat + k_tustin * k_tustin * l1_nom * co_hat;
+            b0 = (1.0 + k_tustin * rc_hat * co_hat) / d0;
+            b1 = 2.0 / d0;
+            b2 = (1.0 - k_tustin * rc_hat * co_hat) / d0;
+            a1 = (2.0 - 2.0 * k_tustin * k_tustin * l1_nom * co_hat) / d0;
+            a2 = (1.0 - k_tustin * r1_est * co_hat + k_tustin * k_tustin * l1_nom * co_hat) / d0;
+
+            x0 = i_base_0; x1 = i_base_0; x2 = i_base_0;
+            y0 = i_base_0; y1 = i_base_0; y2 = i_base_0;
+            vo_f = v_ref; vo_f_prev = v_ref;
+            q_int = 0.0;
+            tracking = 0;
+            evt_state = 0;
+            evt_sign = 0;
+            evt_pulse = 0;
+            peak_cnt = 0;
+            peak_err = 0.0;
+            t_last_cal = -1.0;
+            t_step_start = 0.0;
+        end
+
+        @(timer(0.0, Ts)) begin
+            // 1) Discrete 2nd-order IIR PDN emulator
+            x0 = V(v_icore_pred);
+            y0 = b0*x0 + b1*x1 + b2*x2 - a1*y1 - a2*y2;
+            if (y0 < 0.0) y0 = 0.0;
+            x2 = x1; x1 = x0;
+            y2 = y1; y1 = y0;
+
+            // Light 1-pole ripple-rejection filter on V_O (tau ~ 40 ns) for clean window sensing
+            vo_f_prev = vo_f;
+            vo_f = 0.80 * vo_f + 0.20 * V(v_vo);
+            dvdt_abs = abs(vo_f - vo_f_prev) / Ts;
+
+            evt_pulse = 0;
+
+            // 2) Arm tracker on significant rising load transient
+            if (($abstime >= t_arm) && (($abstime - t_last_cal) >= cal_hold)) begin
+                if ((tracking == 0) && ((x0 - i_base_0) > 0.20)) begin
+                    tracking = 1;
+                    evt_state = 0;
+                    q_int = 0.0;
+                    t_step_start = $abstime;
+                end
+            end
+
+            if (tracking == 1) begin
+                q_int = q_int + max(y0 - i_base_0, 0.0) * Ts;
+
+                if (cal_en == 1 && evt_state == 0 && (q_int > 50.0e-9)) begin
+                    if (vo_f > (v_ref + v_win)) begin
+                        evt_state = 1;
+                        evt_sign  = +1; // Overshoot
+                        peak_err  = vo_f - v_ref;
+                        q_at_trig = q_int;
+                        trig_dvdt = dvdt_abs;
+                        trig_dt   = $abstime - t_step_start;
+                        peak_cnt  = 0;
+                    end else if (vo_f < (v_ref - v_win)) begin
+                        evt_state = 1;
+                        evt_sign  = -1; // Undershoot
+                        peak_err  = v_ref - vo_f;
+                        q_at_trig = q_int;
+                        trig_dvdt = dvdt_abs;
+                        trig_dt   = $abstime - t_step_start;
+                        peak_cnt  = 0;
+                    end
+                end else if (evt_state == 1) begin
+                    // Sample peak excursion over 100 ns (10 ticks) before committing update
+                    peak_cnt = peak_cnt + 1;
+                    if (evt_sign > 0 && (vo_f - v_ref) > peak_err) peak_err = vo_f - v_ref;
+                    if (evt_sign < 0 && (v_ref - vo_f) > peak_err) peak_err = v_ref - vo_f;
+
+                    if (peak_cnt >= 10) begin
+                        // Exact VLSI_Shan Fig. 6 quadratic update law
+                        ratio = (co_hat * peak_err) / max(q_at_trig, 1.0e-9);
+                        if (ratio > 0.55) ratio = 0.55;
+
+                        if (trig_dvdt >= slope_thr && trig_dt < 140.0e-9) begin
+                            // Fast Variation -> Rc-dominated
+                            if (evt_sign < 0) begin
+                                fac = min(1.0 + ratio, 1.8);
+                                rc_hat = rc_hat * fac * fac;
+                            end else begin
+                                fac = max(1.0 - ratio, 0.45);
+                                rc_hat = rc_hat * fac * fac;
+                            end
+                        end else begin
+                            // Slow Variation -> Co-dominated
+                            if (evt_sign > 0) begin
+                                fac = min(1.0 + ratio, 2.0);
+                                co_hat = co_hat * fac * fac;
+                            end else begin
+                                fac = max(1.0 - ratio, 0.35);
+                                co_hat = co_hat * fac * fac;
+                            end
+                        end
+
+                        if (co_hat < 0.3e-6)   co_hat = 0.3e-6;
+                        if (co_hat > 200.0e-6) co_hat = 200.0e-6;
+                        if (rc_hat < 2.0e-3)   rc_hat = 2.0e-3;
+                        if (rc_hat > 80.0e-3)  rc_hat = 80.0e-3;
+
+                        r1_est = rl_nom + rc_hat;
+                        d0 = 1.0 + k_tustin * r1_est * co_hat + k_tustin * k_tustin * l1_nom * co_hat;
+                        b0 = (1.0 + k_tustin * rc_hat * co_hat) / d0;
+                        b1 = 2.0 / d0;
+                        b2 = (1.0 - k_tustin * rc_hat * co_hat) / d0;
+                        a1 = (2.0 - 2.0 * k_tustin * k_tustin * l1_nom * co_hat) / d0;
+                        a2 = (1.0 - k_tustin * r1_est * co_hat + k_tustin * k_tustin * l1_nom * co_hat) / d0;
+
+                        evt_pulse  = 1;
+                        t_last_cal = $abstime;
+                        tracking   = 0;
+                        evt_state  = 0;
+                    end
+                end
+
+                if (abs(x0 - i_base_0) < 0.08 && ($abstime - t_step_start) > 0.5e-6) begin
+                    tracking  = 0;
+                    evt_state = 0;
+                end
+            end
+        end
+
+        V(v_iload_pred) <+ transition(y0, 0.0, 2.0e-9, 2.0e-9);
+        V(v_ff_dac)     <+ transition(k_ff * ri_sen * (y0 - i_base_0), 0.0, 2.0e-9, 2.0e-9);
+        V(v_co_est)     <+ transition(co_hat * 1.0e6, 0.0, 5.0e-9, 5.0e-9);
+        V(v_rc_est)     <+ transition(rc_hat * 1.0e3, 0.0, 5.0e-9, 5.0e-9);
+        V(v_cal_evt)    <+ transition(evt_pulse ? 1.0 : 0.0, 0.0, 2.0e-9, 2.0e-9);
+    end
+endmodule

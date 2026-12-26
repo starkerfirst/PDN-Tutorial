@@ -1,0 +1,32 @@
+// ============================================================================
+// 2-GS/s On-Die Oscillator-Based Voltage Sensor (1 LSB = 6 mV) (Verilog-A)
+// Mirrors VLSI_Shan Fig. 7 & Fig. 9 (Ref. [9] CICC'23):
+//   - Samples on-die supply rail `v_core` every 0.5 ns (2 GS/s)
+//   - Quantizes voltage to integer ring-oscillator counter code (1 LSB = 6 mV)
+//   - Nominal code = 175 at V_Core = 0.900 V (matching Fig. 9 y-axis 160..190!)
+// ============================================================================
+`include "constants.vams"
+`include "disciplines.vams"
+
+module osc_vsensor_2gs(v_core, code_out);
+    input  v_core;
+    output code_out;
+    electrical v_core, code_out;
+
+    parameter real fs_sens  = 2.0e9;    // 2 GS/s sampling rate (Ts = 0.5 ns)
+    parameter real v_nom    = 0.900;    // Nominal V_Core [V]
+    parameter real lsb_v    = 6.0e-3;   // 6 mV / LSB (as in VLSI_Shan Fig. 9)
+    parameter real code_nom = 175.0;    // Nominal digital code at v_nom
+
+    real code_q;
+
+    analog begin
+        @(initial_step) begin
+            code_q = code_nom;
+        end
+        @(timer(0.0, 1.0 / fs_sens)) begin
+            code_q = code_nom + floor((V(v_core) - v_nom) / lsb_v + 0.5);
+        end
+        V(code_out) <+ transition(code_q, 0.0, 0.05e-9, 0.05e-9);
+    end
+endmodule

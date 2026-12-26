@@ -1,0 +1,114 @@
+simulator lang=spectre
+global 0
+
+// ============================================================================
+// Chapter 05: Event-Driven In-Situ APE Calibration in Cadence Spectre
+// Exact Pi-PDN topology (VR output cap C_vr=4.3uF + PCB L1=12nH + Board Decap
+// Co_true=8.6uF / Rc_true=13.5mOhm + Pkg L2 + On-die Cd) reproducing:
+//   - VLSI_Shan Fig. 6: Undershoot/Overshoot Slow(Co) vs Fast(Rc) classification
+//   - VLSI_Shan Fig. 8 (Top-Right): Starting from WRONG init (Co=4.3uF, Rc=10mOhm),
+//     APE triggers calibration events and converges to (~8.2uF, ~13.5mOhm) -> ~5mV!
+// ============================================================================
+ahdl_include "error_amp_gm.va"
+ahdl_include "slope_ramp.va"
+ahdl_include "pwm_rslatch.va"
+ahdl_include "deadtime_driver.va"
+ahdl_include "ape_cal_dac.va"
+
+// Switch models calibrated to Ch01 TSMC 28nm BSIM4 + intrinsic body diodes
+model sw_pmos_28nm relay vt1=0.6 vt2=1.2 ropen=1e7 rclosed=0.132
+model sw_nmos_28nm relay vt1=0.6 vt2=1.2 ropen=1e7 rclosed=0.074
+model d_body diode is=1e-12 rs=0.05
+
+// ---- System Parameters ----
+parameters vin=1.8 vo_ref=0.90 fsw=10M tsw=100n
+parameters l_val=120n r_dcr=0.14 r_route=0.10
+parameters c_vr=4.3u r_vr=8.0m
+parameters co_true=8.6u rc_true=13.5m l1_true=12.0n rl_true=8.0m
+parameters l2_true=0.45n rp_true=6.0m cd_true=22.0n rd_true=12.0m
+
+// ---- PCMC & Type-II Feedback Loop ----
+parameters ri_sen=0.50 m_a=5.0e6
+parameters gm_ea=200u rz_val=36k cz_val=70p cp_val=2.5p
+parameters vc_init=0.41
+
+// ---- APE & Proactive Feedforward Parameters ----
+parameters k_ff=1.35 t_lead=32n cal_en=1 v_win=10.5m slope_thr=120e3
+parameters co_init=4.3u rc_init=10.0m
+parameters i_low=0.10 i_high=0.91
+parameters t_stop=15.0u
+
+// ---- Power Rail & 10-MHz Clock ----
+vpvdd (pvdd 0) vsource dc=vin
+vref_src (vref 0) vsource dc=vo_ref
+vclk (clk 0) vsource type=pulse val0=0 val1=vin rise=0.2n fall=0.2n width=10n period=tsw
+
+// ---- 3 Consecutive 0.81-A / 66-ns Load Transients (to watch 2-event convergence!) ----
+// Burst 1 @ 1.5us..3.5us, Burst 2 @ 6.0us..8.0us, Burst 3 (Converged!) @ 10.5us..13.5us
+v_pred (v_icore_pred 0) vsource type=pwl wave=[
++ 0             i_low
++ (1.50u-t_lead) i_low  (1.566u-t_lead) i_high  (3.50u-t_lead) i_high  (3.566u-t_lead) i_low
++ (6.00u-t_lead) i_low  (6.066u-t_lead) i_high  (8.00u-t_lead) i_high  (8.066u-t_lead) i_low
++ (10.5u-t_lead) i_low  (10.566u-t_lead) i_high (13.5u-t_lead) i_high  (13.566u-t_lead) i_low
++ t_stop        i_low ]
+
+v_true_cmd (v_icore_true 0) vsource type=pwl wave=[
++ 0       i_low
++ 1.50u   i_low   1.566u  i_high   3.50u  i_high   3.566u  i_low
++ 6.00u   i_low   6.066u  i_high   8.00u  i_high   8.066u  i_low
++ 10.5u   i_low   10.566u i_high  13.50u  i_high  13.566u  i_low
++ t_stop  i_low ]
+
+// ---- 1) APE + Event-Driven Window Comparator + Slope Classifier + DAC ----
+xape (v_icore_pred vo v_iload_pred v_ff_dac v_co_est v_rc_est v_cal_evt) ape_cal_dac
++ fs_ape=100e6 v_ref=vo_ref v_win=v_win ri_sen=ri_sen k_ff=k_ff i_base_0=i_low
++ co_init=co_init rc_init=rc_init l1_nom=l1_true rl_nom=rl_true
++ cal_en=cal_en slope_thr=slope_thr cal_hold=3.5e-6 t_arm=1.0e-6
+
+// ---- 2) Reactive Type-II Feedback + Proactive Feedforward Summing Node ----
+xea (vref vo vc) error_amp_gm gm=gm_ea ro=5M i_max=200u v_min=0.05 v_max=1.65 v_bias=vc_init
+rz_comp (vc vc_z) resistor  r=rz_val
+cz_comp (vc_z 0)  capacitor c=cz_val ic=vc_init
+cp_comp (vc 0)    capacitor c=cp_val ic=vc_init
+e_vc_sum (vc_tot vc v_ff_dac 0) vcvs gain=1.0
+
+// ---- 3) 10-MHz PCMC Inner Loop + 28nm-Calibrated Power Stage ----
+h_isen (v_isen 0) ccvs probe=v_il_sense rm=ri_sen
+xslope (clk v_ramp) slope_ramp vdd=vin fsw=fsw m_a=m_a
+e_sum_sen (v_sen_sum v_isen v_ramp 0) vcvs gain=1.0
+xpwm (clk vc_tot v_sen_sum pwm) pwm_rslatch vdd=vin fsw=fsw t_blank=6n d_max=0.92 t_prop=1.0n
+xdrv (pwm pvdd 0 g_hs g_ls) deadtime_driver vdd=vin t_dead=1.0n t_rf=0.4n r_drv=2.0
+
+e_inv_hs (g_hs_en 0 pvdd g_hs) vcvs gain=1.0
+sw_hs (pvdd sw_die g_hs_en 0) sw_pmos_28nm
+sw_ls (sw_die 0    g_ls    0) sw_nmos_28nm
+d_body_ls (0 sw_die) d_body
+d_body_hs (sw_die pvdd) d_body
+r_pkg (sw_die sw) resistor r=r_route
+
+v_il_sense (sw sw_s) vsource dc=0
+l_buck (sw_s l_mid)  inductor l=l_val ic=i_low
+r_ind  (l_mid vo)    resistor r=r_dcr
+
+// ---- 4) Pi-PDN: VR Cap (vo) -> PCB Trace (L1,RL) -> Board Cap (Co,Rc) -> Pkg (L2,Rp) -> Die (Cd,Rd) ----
+cvr_cap (vo cvr_int)  capacitor c=c_vr ic=vo_ref
+rvr_esr (cvr_int 0)   resistor  r=r_vr
+
+v_iload_meas (vo n_l1) vsource dc=0
+l1_pcb (n_l1 n_rl1)   inductor  l=l1_true ic=i_low
+r1_pcb (n_rl1 v_pcb)  resistor  r=rl_true
+co_cap (v_pcb co_int) capacitor c=co_true ic=vo_ref
+rc_esr (co_int 0)     resistor  r=rc_true
+
+l2_pkg (v_pcb n_rp)    inductor  l=l2_true ic=i_low
+r2_pkg (n_rp v_core)   resistor  r=rp_true
+cd_die (v_core cd_int) capacitor c=cd_true ic=vo_ref
+rd_esr (cd_int 0)      resistor  r=rd_true
+
+g_core_load (v_core 0 v_icore_true 0) vccs gm=1.0
+
+ic vo=vo_ref v_pcb=vo_ref v_core=vo_ref cvr_int=0 co_int=0 cd_int=0 vc=vc_init vc_z=vc_init
+
+save vo v_pcb v_core vc vc_tot v_ff_dac v_iload_pred v_co_est v_rc_est v_cal_evt v_il_sense:p v_iload_meas:p v_icore_true
+
+tran1 tran stop=t_stop maxstep=2n errpreset=moderate

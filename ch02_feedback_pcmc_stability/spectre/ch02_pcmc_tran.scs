@@ -1,0 +1,75 @@
+simulator lang=spectre
+global 0
+
+// ============================================================================
+// Chapter 02: Full 10-MHz Switching Peak Current Mode Control (PCMC) Buck
+// Mirrors VLSI_Shan Fig. 7 (Reactive Feedback Loop: Type-II + PWM + RS + DT + Buck)
+// Includes real TSMC 28nm BSIM4 power MOSFETs (pch_18_mac / nch_18_mac) AND
+// optional proactive feedforward injection port `v_ff` (set to 0 in Ch02).
+// ============================================================================
+include "$TSMC28_MODEL_FILE" section=pre_simu
+include "$TSMC28_MODEL_FILE" section=ttmacro_mos_moscap
+
+ahdl_include "error_amp_gm.va"
+ahdl_include "slope_ramp.va"
+ahdl_include "pwm_rslatch.va"
+ahdl_include "deadtime_driver.va"
+
+// ---- System Parameters (VLSI_Shan 28nm Specs) ----
+parameters vin=1.8 vo_ref=0.90 fsw=10M tsw=100n
+parameters l_val=120n r_dcr=0.14 r_route=0.10
+parameters co_val=8.6u rc_val=13.5m
+parameters mult_p=800 mult_n=400 t_dead=1.0n
+
+// ---- PCMC & Type-II Compensator Parameters ----
+parameters ri_sen=0.50 m_a=5.0e6
+parameters gm_ea=200u rz_val=51k cz_val=52p cp_val=2.2p
+parameters vc_init=0.50
+
+// ---- Load Step Stimulus (VLSI_Shan Fig. 8: 0.81 A step in 66 ns!) ----
+parameters i_low=0.10 i_high=0.91 t_step=2.0u t_edge=66n
+parameters t_stop=6.0u
+
+// ---- Power Rails & 10-MHz System Clock ----
+vpvdd (pvdd 0) vsource dc=vin
+vref_src (vref 0) vsource dc=vo_ref
+vclk (clk 0) vsource type=pulse val0=0 val1=vin rise=0.2n fall=0.2n width=10n period=tsw
+
+// ---- 1) Outer Voltage Feedback Loop: Type-II OTA + On-Die RC Network ----
+xea (vref vo vc) error_amp_gm gm=gm_ea ro=5M i_max=200u v_min=0.05 v_max=1.65 v_bias=vc_init
+rz_comp (vc vc_z) resistor  r=rz_val
+cz_comp (vc_z 0)  capacitor c=cz_val ic=vc_init
+cp_comp (vc 0)    capacitor c=cp_val ic=vc_init
+
+// ---- 2) Inner Fast Current Loop: Current Sensor + Slope Compensation ----
+// Sense inductor current via zero-ohm voltage probe: V(v_isen) = ri_sen * I_L
+h_isen (v_isen 0) ccvs probe=v_il_sense rm=ri_sen
+// Artificial slope compensation ramp synchronized with 10 MHz clock
+xslope (clk v_ramp) slope_ramp vdd=vin fsw=fsw m_a=m_a
+// Sum sensed inductor current + artificial slope ramp: v_sen_sum = Ri*IL + V_ramp
+e_sum1 (v_sen_sum v_isen v_ramp 0) vcvs gain=1.0
+
+// ---- 3) PWM Comparator + Leading-Edge Blanking + Clocked RS Latch ----
+xpwm (clk vc v_sen_sum pwm) pwm_rslatch vdd=vin fsw=fsw t_blank=6n d_max=0.92 t_prop=1.0n
+
+// ---- 4) Non-Overlapping Dead-Time Gate Driver & TSMC 28nm Power MOSFETs ----
+xdrv (pwm pvdd 0 g_hs g_ls) deadtime_driver vdd=vin t_dead=t_dead t_rf=0.4n r_drv=2.0
+mp_hs (sw_die g_hs pvdd pvdd) pch_18_mac l=150n w=20u nf=10 multi=mult_p
+mn_ls (sw_die g_ls 0    0   ) nch_18_mac l=150n w=20u nf=10 multi=mult_n
+r_pkg (sw_die sw) resistor r=r_route
+
+// ---- 5) Off-Chip LC Output Filter (L=120nH, Co=8.6uF, Rc=13.5mOhm) ----
+v_il_sense (sw sw_s) vsource dc=0
+l_buck (sw_s l_mid) inductor  l=l_val ic=i_low
+r_ind  (l_mid vo)   resistor  r=r_dcr
+c_out  (vo co_int)  capacitor c=co_val ic=vo_ref
+r_esr  (co_int 0)   resistor  r=rc_val
+
+// ---- 6) Dynamic Processor Load Step (0.10 A -> 0.91 A in 66 ns) ----
+i_load_src (vo 0) isource type=pwl wave=[0 i_low t_step i_low (t_step+t_edge) i_high t_stop i_high]
+
+ic vo=vo_ref co_int=0 vc=vc_init vc_z=vc_init
+
+save vo vc v_isen v_sen_sum v_ramp pwm sw v_il_sense:p i_load_src:p
+
+tran1 tran stop=t_stop maxstep=2n errpreset=moderate

@@ -1,0 +1,48 @@
+// ============================================================================
+// Transconductance Error Amplifier (OTA) for Type-II Compensator (Verilog-A)
+// Mirrors the "Type II" reactive feedback block in VLSI_Shan Fig. 7.
+//
+// Physics:
+//   I_out = gm * (V_ref - V_fb) - (V_c - v_mid) / ro
+//   External Spectre RC network (Rz in series with Cz, in parallel with Cp)
+//   connects from node `vc` to ground to form the classic Type-II compensator:
+//     - Pole at origin (integrator): eliminates DC steady-state error (Vo == Vref)
+//     - Zero fz = 1 / (2*pi*Rz*Cz):  boosts phase margin at crossover frequency fc
+//     - Pole fp = 1 / (2*pi*Rz*Cp):  rolls off 10-MHz switching ripple noise
+// ============================================================================
+`include "constants.vams"
+`include "disciplines.vams"
+
+module error_amp_gm(vref, vfb, vc);
+    input vref, vfb;
+    output vc;
+    electrical vref, vfb, vc;
+
+    parameter real gm     = 200.0e-6;  // Transconductance [A/V]
+    parameter real ro     = 5.0e6;     // Finite OTA output impedance [Ohm] (A0 = gm*ro = 60 dB)
+    parameter real i_max  = 150.0e-6;  // Tail current clamp [A] (models slew-rate limit)
+    parameter real v_min  = 0.05;      // Lower output compliance [V]
+    parameter real v_max  = 1.65;      // Upper output compliance [V]
+    parameter real v_bias = 0.60;      // Quiescent mid-point [V]
+    parameter real r_clamp = 50.0;     // Soft rail-clamp impedance [Ohm]
+
+    real v_err, i_gm, i_clamp, v_out;
+
+    analog begin
+        v_err = V(vref) - V(vfb);
+        v_out = V(vc);
+
+        // Smooth tanh saturation models real CMOS differential pair tail-current limit
+        i_gm = i_max * tanh((gm * v_err) / i_max);
+
+        // Soft rail clamping prevents unphysical wind-up outside [v_min, v_max]
+        i_clamp = 0.0;
+        if (v_out > v_max)
+            i_clamp = (v_out - v_max) / r_clamp;
+        else if (v_out < v_min)
+            i_clamp = (v_out - v_min) / r_clamp;
+
+        // Current flowing OUT of vc into external Type-II RC network
+        I(vc) <+ -(i_gm - (v_out - v_bias) / ro - i_clamp);
+    end
+endmodule

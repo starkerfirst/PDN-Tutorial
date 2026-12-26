@@ -1,0 +1,178 @@
+{
+  "design": "shan_soc_core",
+  "chipyard_config": "ShanAISoCConfig",
+  "process": "28nm HPC+ (9-track Standard Cells + Compiled UHD SP/DP Hard SRAM)",
+  "die_budget_mm2": 4.0,
+  "die_dimensions_um": [2000.0, 2000.0],
+  "synthesis_tool": "Synopsys Design Compiler X-2025.06-SP2 (compile_ultra -gate_clock -no_autoungroup)",
+  "library_compiler_tool": "Synopsys Library Compiler X-2025.06-SP3",
+  "verification_tool": "Cadence Xcelium 25.03-s004",
+  "signoff_clock_mhz": 200.0,
+  "signoff_period_ns": 5.0,
+  "nominal_clock_mhz": 100.0,
+  "unresolved_references": 0,
+  "non_icg_latches": 0,
+  "icg_latch_cells": 1,
+  "clock_gating": {
+    "icg_count": 1134,
+    "gated_registers": 42303,
+    "ungated_registers": 4648,
+    "total_registers": 46951,
+    "gated_pct": 90.10
+  },
+  "cell_counts": {
+    "leaf_cells": 192146,
+    "buf_inv_cells": 30586,
+    "hard_sram_macros": 15,
+    "stressor_banks": 8,
+    "stressor_toggle_ffs": 2048,
+    "microarchitectural_tds": 78
+  },
+  "area_um2": {
+    "combinational": 92147.33,
+    "sequential": 92821.68,
+    "stdcell_total": 184969.01,
+    "sram_macros_total": 211800.61,
+    "total_digital_core": 396769.62
+  },
+  "area_mm2": {
+    "stdcell_total": 0.1850,
+    "sram_macros_total": 0.2118,
+    "total_digital_core": 0.3968
+  },
+  "hierarchy_area_um2": {
+    "u_chipyard_soc": 368677.54,
+    "rocket_tile": 286350.59,
+    "gemmini_8x8_int8": 231192.60,
+    "rocket_rv64_core": 14207.13,
+    "rocket_dcache_4kb": 14301.36,
+    "rocket_frontend_icache_4kb": 14819.74,
+    "mbus_system_sram_32kb": 54992.63,
+    "u_stressor_8bank": 12175.63,
+    "u_stressor_per_bank": 1501.92,
+    "u_ape": 4888.67,
+    "u_spi_host": 4327.09,
+    "u_xpp": 3336.61,
+    "u_sens_bridge": 3080.20,
+    "proactive_xpp_ape_combined": 8225.28,
+    "proactive_xpp_ape_area_pct": 2.07
+  },
+  "sram_macros": [
+    {
+      "macro_name": "SRAM_SP_2048x64_UHD",
+      "type": "UHD Single-Port SRAM (16 KiB)",
+      "role": "32 KiB MBUS System SRAM (mem_1_ext)",
+      "instances": 2,
+      "width_um": 159.195,
+      "height_um": 168.650,
+      "unit_area_um2": 26848.24,
+      "total_area_um2": 53696.47
+    },
+    {
+      "macro_name": "SRAM_SP_1024x64_UHD",
+      "type": "UHD Single-Port SRAM (8 KiB)",
+      "role": "32 KiB Gemmini 4-Bank Scratchpad (mem_ext)",
+      "instances": 4,
+      "width_um": 83.820,
+      "height_um": 170.150,
+      "unit_area_um2": 14261.97,
+      "total_area_um2": 57047.89
+    },
+    {
+      "macro_name": "SRAM_DP_256x128_UHD",
+      "type": "UHD Dual-Port SRAM (4 KiB)",
+      "role": "16 KiB Gemmini 2-Bank DP Accumulator (mem_0_ext)",
+      "instances": 4,
+      "width_um": 62.905,
+      "height_um": 317.690,
+      "unit_area_um2": 19984.29,
+      "total_area_um2": 79937.16
+    },
+    {
+      "macro_name": "SRAM_SP_512x64_UHD",
+      "type": "UHD Single-Port SRAM (4 KiB)",
+      "role": "Rocket L1 D$ Data Array (rockettile_dcache_data_arrays_0_ext)",
+      "instances": 1,
+      "width_um": 48.610,
+      "height_um": 170.150,
+      "unit_area_um2": 8270.99,
+      "total_area_um2": 8270.99
+    },
+    {
+      "macro_name": "SRAM_SP_512x32_UHD",
+      "type": "UHD Single-Port SRAM (2 KiB)",
+      "role": "Rocket L1 I$ Data Banks (rockettile_icache_data_arrays_0_0_ext)",
+      "instances": 2,
+      "width_um": 48.610,
+      "height_um": 95.910,
+      "unit_area_um2": 4662.19,
+      "total_area_um2": 9324.37
+    },
+    {
+      "macro_name": "SRAM_SP_64x32_UHD",
+      "type": "UHD Single-Port SRAM (256 B)",
+      "role": "Rocket L1 I$/D$ Tag Arrays (dcache_tag + icache_tag)",
+      "instances": 2,
+      "width_um": 18.370,
+      "height_um": 95.910,
+      "unit_area_um2": 1761.87,
+      "total_area_um2": 3523.73
+    }
+  ],
+  "timing_200mhz_ns": {
+    "ssg0p81v0c": {
+      "wns_ns": 0.0005,
+      "tns_ns": 0.0,
+      "violating_paths": 0,
+      "estimated_fmax_mhz": 200.0
+    },
+    "ssg0p9v0c": {
+      "wns_ns": 1.0341,
+      "tns_ns": 0.0,
+      "violating_paths": 0,
+      "estimated_fmax_mhz": 252.1
+    },
+    "tt0p9v25c": {
+      "wns_ns": 1.5603,
+      "tns_ns": 0.0,
+      "violating_paths": 0,
+      "estimated_fmax_mhz": 290.7
+    }
+  },
+  "power_dc_200mhz_mw": {
+    "tt0p9v25c": {
+      "internal_mw": 162.579,
+      "switching_mw": 7.615,
+      "dynamic_mw": 170.194,
+      "leakage_mw": 0.996,
+      "total_mw": 171.189,
+      "xpp_total_mw": 0.0291,
+      "ape_total_mw": 0.184,
+      "spi_host_total_mw": 0.0979,
+      "sens_bridge_total_mw": 0.113,
+      "stressor_vectorless_mw": 0.719
+    },
+    "ssg0p9v0c": {
+      "dynamic_mw": 170.045,
+      "leakage_mw": 0.155,
+      "total_mw": 170.199
+    },
+    "ssg0p81v0c": {
+      "dynamic_mw": 137.643,
+      "leakage_mw": 0.107,
+      "total_mw": 137.749
+    }
+  },
+  "xcelium_verification": {
+    "status": "PASS",
+    "errors": 0,
+    "rocket_gemmini_td_hits": 36417,
+    "gemmini_systolic_td_hits": 36112,
+    "ff_code_idle_gemmini": 44,
+    "ff_code_peak_burst": 237,
+    "ape_cal_events_verified": 2,
+    "ape_modes_verified": ["Rc_up (10)", "Co_up (00)"],
+    "sensor_fifo_pops_verified": "8/8",
+    "vcd_activity_dumped": true
+  }
+}

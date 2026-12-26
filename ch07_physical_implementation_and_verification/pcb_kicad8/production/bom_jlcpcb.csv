@@ -1,0 +1,75 @@
+Comment,Designator,Footprint,LCSC Part #,MPN,Manufacturer,Description,Qty
+4.7uF 6.3V,"C1,C2",Capacitor_SMD:C_0402_1005Metric,C23733,GRM155R60J475ME47D,Murata,4.7uF 6.3V X5R 0402 MLCC (PVDD18 Hot-Loop Bulk),2
+100nF 10V,"C3,C4",Capacitor_SMD:C_0201_0603Metric,C107145,GRM033R61A104KE84D,Murata,100nF 10V X5R 0201 Ultra-Low-ESL MLCC (PVDD18 HF),2
+4.7uF 6.3V,C5,Capacitor_SMD:C_0402_1005Metric,C23733,GRM155R60J475ME47D,Murata,"4.7uF 6.3V X5R 0402 MLCC (~4.3uF eff @ 0.9V, C_O Bank A)",1
+4.7uF 6.3V,C6,Capacitor_SMD:C_0402_1005Metric,C23733,GRM155R60J475ME47D,Murata,"4.7uF 6.3V X5R 0402 MLCC (~4.3uF eff @ 0.9V, C_O Bank B)",1
+100nF 10V,"C7,C8",Capacitor_SMD:C_0201_0603Metric,C107145,GRM033R61A104KE84D,Murata,100nF 10V X5R 0201 MLCC (V_O Mid-Band PDN),2
+10nF 50V,"C9,C10",Capacitor_SMD:C_0201_0603Metric,C118590,GRM0335C1H103JA01D,Murata,10nF 50V C0G 0201 Ultra-Low-ESL MLCC (V_O HF Decap),2
+100nF 10V,C_B1,Capacitor_SMD:C_0201_0603Metric,C107145,GRM033R61A104KE84D,Murata,100nF 0201 Backside Decap directly under U1 VDD_CORE_EXT,1
+100nF 10V,C_B2,Capacitor_SMD:C_0201_0603Metric,C107145,GRM033R61A104KE84D,Murata,100nF 0201 Backside Decap directly under U1 VDD_CORE_N,1
+10nF 50V,C_B3,Capacitor_SMD:C_0201_0603Metric,C118590,GRM0335C1H103JA01D,Murata,10nF C0G 0201 Backside Decap directly under U1 VDD_CORE_W,1
+10nF 50V,C_B4,Capacitor_SMD:C_0201_0603Metric,C118590,GRM0335C1H103JA01D,Murata,10nF C0G 0201 Backside Decap directly under U1 South Core,1
+100nF 10V,C_B5,Capacitor_SMD:C_0201_0603Metric,C107145,GRM033R61A104KE84D,Murata,100nF 0201 Backside Decap directly under U1 PVDD18,1
+100nF 10V,C_B6,Capacitor_SMD:C_0201_0603Metric,C107145,GRM033R61A104KE84D,Murata,100nF 0201 Backside Decap directly under U1 AVDD18,1
+100nF 10V,C_B7,Capacitor_SMD:C_0201_0603Metric,C107145,GRM033R61A104KE84D,Murata,100nF 0201 Backside Decap directly under U1 AVDD09,1
+100nF 10V,C_B8,Capacitor_SMD:C_0201_0603Metric,C107145,GRM033R61A104KE84D,Murata,100nF 0201 Backside Decap directly under U1 VDDIO_18,1
+47uF 10V,"C_BULK1,C_BULK2",Capacitor_SMD:C_1206_3216Metric,C96123,GRM31CR61A476ME15L,Murata,47uF 10V X5R 1206 5V Rail Bulk Input Capacitor,2
+100nF 16V,C_CLK_AC,Capacitor_SMD:C_0402_1005Metric,C1525,GRM155R71C104KA88D,Murata,100nF 0402 AC Coupling Cap for External Clock SMA,1
+100nF 16V,C_DAC_REF,Capacitor_SMD:C_0402_1005Metric,C1525,GRM155R71C104KA88D,Murata,100nF 0402 Internal 2.5V Reference Bypass Cap for DAC8562,1
+1uF 10V,C_DRV1,Capacitor_SMD:C_0402_1005Metric,C52923,GRM155R61A105KE15D,Murata,1uF 10V X5R 0402 LMG1020 Local Decoupling Cap,1
+100nF 16V,C_U10,Capacitor_SMD:C_0402_1005Metric,C1525,GRM155R71C104KA88D,Murata,100nF 0402 Bypass Cap for Si5351A,1
+4.7uF 6.3V,C_U11_OUT,Capacitor_SMD:C_0402_1005Metric,C23733,GRM155R60J475ME47D,Murata,4.7uF 0402 3V3_AUX Output Cap,1
+10uF 10V,C_U2_IN,Capacitor_SMD:C_0603_1608Metric,C19702,GRM188R61A106KAAL,Murata,10uF 0603 LDO Input Cap (U2),1
+1uF 10V,C_U2_NR,Capacitor_SMD:C_0402_1005Metric,C52923,GRM155R61A105KE15D,Murata,1uF 0402 Noise Reduction Cap (U2),1
+10uF 10V,C_U2_OUT,Capacitor_SMD:C_0603_1608Metric,C19702,GRM188R61A106KAAL,Murata,10uF 0603 LDO Output Cap (U2),1
+10uF 10V,C_U3_IN,Capacitor_SMD:C_0603_1608Metric,C19702,GRM188R61A106KAAL,Murata,10uF 0603 LDO Input Cap (U3),1
+1uF 10V,C_U3_NR,Capacitor_SMD:C_0402_1005Metric,C52923,GRM155R61A105KE15D,Murata,1uF 0402 Noise Reduction Cap (U3),1
+10uF 10V,C_U3_OUT,Capacitor_SMD:C_0603_1608Metric,C19702,GRM188R61A106KAAL,Murata,10uF 0603 LDO Output Cap (U3),1
+10uF 10V,C_U4_OUT,Capacitor_SMD:C_0603_1608Metric,C19702,GRM188R61A106KAAL,Murata,10uF 0603 Quiet Analog Output Cap (AVDD18),1
+10uF 10V,C_U5_OUT,Capacitor_SMD:C_0603_1608Metric,C19702,GRM188R61A106KAAL,Murata,10uF 0603 Quiet Analog Output Cap (AVDD09),1
+100nF C0G,C_VREF_F,Capacitor_SMD:C_0402_1005Metric,C307331,GRM1555C1E104JA01D,Murata,100nF C0G 0402 Low-Noise Filter Cap for VREF_IN,1
+SMA_VO_KELVIN,J1,Connector_Coaxial:SMA_Amphenol_901-144-8RFX_Vertical,C496550,901-144-8RFX,Amphenol RF,V_O Off-Chip Kelvin Sense Coax SMA,1
+SMA_VCORE_DIE,J2,Connector_Coaxial:SMA_Amphenol_901-144-8RFX_Vertical,C496550,901-144-8RFX,Amphenol RF,V_CORE On-Die Kelvin Sense Coax SMA,1
+SMA_SW_10TO1,J3,Connector_Coaxial:SMA_Amphenol_901-144-8RFX_Vertical,C496550,901-144-8RFX,Amphenol RF,SW Node 10:1 50-Ohm Probe Coax SMA,1
+SMA_VC_MON,J4,Connector_Coaxial:SMA_Amphenol_901-144-8RFX_Vertical,C496550,901-144-8RFX,Amphenol RF,Type-II OTA V_C Compensation Monitor SMA,1
+SMA_TRIG_OUT,J5,Connector_Coaxial:SMA_Amphenol_901-144-8RFX_Vertical,C496550,901-144-8RFX,Amphenol RF,Oscilloscope Sync Trigger Coax SMA,1
+SMA_EXT_CLK,J6,Connector_Coaxial:SMA_Amphenol_901-144-8RFX_Vertical,C496550,901-144-8RFX,Amphenol RF,External 100-MHz RF Clock Input SMA,1
+VIN_5V_BENCH,J7,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm",C395909,1729128,Phoenix Contact,2-Pos 5.08mm 5V Bench Power Input Terminal Block,1
+ASP-134604-01,J8,Connector_Samtec_SEARAY:Samtec_ASP-134604-01_FMC-LPC_4x40_P1.27mm,C5142891,ASP-134604-01,Samtec,160-Pin FMC-LPC Connector (Mates Directly with Digilent Nexys Video VADJ=1.8V),1
+STEP_LOAD_EN,JP1,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,C492401,M20-9990246,Harwin,2-Pin 2.54mm Shunt Header to Enable On-Board Dynamic Step-Load Bank,1
+120nH 21A,L1,Inductor_SMD:L_Coilcraft_XEL3515_3.5x3.2mm,C5182941,XEL3515-121ME,Coilcraft,120nH 21A 3.6mOhm Shielded Molded Power Inductor (alt: PFL2015-121ME),1
+EPC2036,Q1,Package_BGA:EPC_WLCSP-4_0.9x0.9mm_P0.45mm,C2891430,EPC2036,EPC,100V 1.7A eGaN FET (Ultra-Fast ns Step-Load Switch),1
+49.9R 1%,R_CLK_TERM,Resistor_SMD:R_0402_1005Metric,C25076,ERJ-2RKF49R9X,Panasonic,49.9 Ohm 1% 0402 50-Ohm RF Termination for EXT_CLK_100M,1
+2.2R 1%,R_GDRV,Resistor_SMD:R_0402_1005Metric,C25090,RC0402FR-072R2L,Yageo,2.2 Ohm 0402 GaN Gate Damping Resistor,1
+50.0k 0.1%,R_IBIAS,Resistor_SMD:R_0402_1005Metric,C25824,ERA-2AEB503X,Panasonic,50.0 kOhm 0.1% Precision Bias Resistor (1.000V / 50k = 20.0 uA IBIAS_IN),1
+0R 0402,R_KELV_N,Resistor_SMD:R_0402_1005Metric,C17168,RC0402JR-070RL,Yageo,0 Ohm Kelvin Ground Sense Tap at C_O (C5),1
+0R 0402,R_KELV_P,Resistor_SMD:R_0402_1005Metric,C17168,RC0402JR-070RL,Yageo,0 Ohm Kelvin Positive Sense Tap at C_O (C5),1
+4.42R 0.1%,"R_LOAD1,R_LOAD2,R_LOAD3,R_LOAD4",Resistor_SMD:R_0402_1005Metric,C105640,ERJ-2RKF4R42X,Panasonic,4.42 Ohm 0.1% 0402 Low-Inductance Step-Load Resistor (4x parallel = 1.105 Ohm),4
+18.0k 0.1%,R_SET_U4,Resistor_SMD:R_0402_1005Metric,C25761,ERA-2AEB183X,Panasonic,18.0 kOhm 0.1% LT3045 Voltage-Set Resistor (100uA x 18k = 1.80V),1
+9.09k 0.1%,R_SET_U5,Resistor_SMD:R_0402_1005Metric,C25915,ERA-2AEB9091X,Panasonic,9.09 kOhm 0.1% LT3045 Voltage-Set Resistor (100uA x 9.09k = 0.909V),1
+0.05R 1%,R_SHUNT,Resistor_SMD:R_0603_1608Metric,C412897,WSL0603R0500FEA,Vishay Dale,0.05 Ohm 1% 0603 Low-ESL Metal Strip Current-Sense Shunt,1
+0.02R 0.5%,R_SNS_IN,Resistor_SMD:R_0805_2012Metric,C412894,WSL0805R0200FEA,Vishay Dale,0.02 Ohm 0.5% 0805 Kelvin Shunt for PVDD18 Input Current Measurement,1
+0.02R 0.5%,R_SNS_OUT,Resistor_SMD:R_0805_2012Metric,C412894,WSL0805R0200FEA,Vishay Dale,0.02 Ohm 0.5% 0805 Kelvin Shunt for V_O Output Current Bench Sweep,1
+450R 1%,R_SW_P,Resistor_SMD:R_0402_1005Metric,C25077,ERJ-2RKF4530X,Panasonic,453 Ohm 1% 0402 10:1 50-Ohm Coax Probe Resistor for SW Node,1
+1.0k 1%,R_VC_ISO,Resistor_SMD:R_0402_1005Metric,C11702,RC0402FR-071KL,Yageo,1.0 kOhm 0402 Isolation Resistor for VC_MON Scope Probe,1
+10k 1%,R_VFF_PD,Resistor_SMD:R_0402_1005Metric,C25744,RC0402FR-0710KL,Yageo,10 kOhm Pull-Down on External Analog Feedforward Override Pin,1
+1.0k 0.1%,R_VREF_F,Resistor_SMD:R_0402_1005Metric,C25740,ERA-2AEB102X,Panasonic,1.0 kOhm 0.1% RC Low-Pass Filter Resistor for VREF_IN,1
+0R 0402,R_VSS_K_TIE,Resistor_SMD:R_0402_1005Metric,C17168,RC0402JR-070RL,Yageo,0 Ohm Optional Shield Return Tie for On-Die Kelvin SMA J2,1
+TP_IIN,TP1,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.9mm,C238126,5001,Keystone Electronics,INA240 PVDD18 Input Current Monitor (1 V/A),1
+TP_IOUT,TP2,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.9mm,C238126,5001,Keystone Electronics,INA240 V_O Output Current Monitor (1 V/A),1
+TP_SHUNT,TP3,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.9mm,C238126,5001,Keystone Electronics,Step-Load 0.05-Ohm Shunt Kelvin Scope Probe,1
+TP_VO,TP4,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.9mm,C238126,5001,Keystone Electronics,DMM V_O DC Accuracy Test Point,1
+TP_GND,TP5,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.9mm,C238126,5001,Keystone Electronics,DMM Ground Return Test Point,1
+TP_AUXLD,TP6,TestPoint:TestPoint_THTPad_D1.5mm_Drill0.9mm,C238126,5001,Keystone Electronics,External Electronic Load Tap (via R_SNS_OUT),1
+SHAN_28NM_SOC_IVR,U1,Package_DFN_QFN:QFN-64-1EP_9x9mm_P0.5mm_EP5.2x5.2mm,CUSTOM-DUT,SHAN-IVR-QFN64-ES1,Custom Tapeout DUT,"28nm AI SoC + 10-MHz Proactive IVR DUT (QFN-64 9x9mm, 0.5mm pitch)",1
+Si5351A-B-GT,U10,Package_SO:MSOP-10_3x3mm_P0.5mm,C107428,Si5351A-B-GT,Skyworks / Silicon Labs,I2C Programmable Backup Dual-Output PLL Clock Generator (100MHz + 10MHz),1
+TLV75533PDBVR,U11,Package_TO_SOT_SMD:SOT-23-5,C475285,TLV75533PDBVR,Texas Instruments,3.3V 500mA Auxiliary LDO for DAC8562 / INA240 / Si5351A,1
+TPS7A4700RGWT,U2,Package_DFN_QFN:VQFN-20-1EP_5x5mm_P0.5mm_EP3.1x3.1mm,C140844,TPS7A4700RGWT,Texas Instruments,1.8V 1A 4uVrms Ultra-Low-Noise RF LDO for PVDD18,1
+TPS7A4700RGWT,U3,Package_DFN_QFN:VQFN-20-1EP_5x5mm_P0.5mm_EP3.1x3.1mm,C140844,TPS7A4700RGWT,Texas Instruments,1.8V 1A Low-Noise LDO for VDDIO_18 Digital IO Ring,1
+LT3045EMSE,U4,Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm,C655290,LT3045EMSE#PBF,Analog Devices,1.8V 500mA 0.8uVrms Ultra-Low-Noise Analog LDO for AVDD18,1
+LT3045EMSE,U5,Package_SO:MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm,C655290,LT3045EMSE#PBF,Analog Devices,0.9V 500mA 0.8uVrms Ultra-Low-Noise Analog LDO for AVDD09 Sensor Rail,1
+LMG1020YFFR,U6,Package_BGA:Texas_DSBGA-6_0.8x1.2mm_Layout2x3_P0.45mm,C2062472,LMG1020YFFR,Texas Instruments,5V 7A 1ns-Pulse Low-Side GaN Gate Driver,1
+INA240A2PWR,U7,Package_SO:TSSOP-8_4.4x3mm_P0.65mm,C413850,INA240A2PWR,Texas Instruments,50V/V Precision Bidirectional Current Sense Amp (PVDD18 Input Current),1
+INA240A2PWR,U8,Package_SO:TSSOP-8_4.4x3mm_P0.65mm,C413850,INA240A2PWR,Texas Instruments,50V/V Precision Bidirectional Current Sense Amp (V_O Output Current),1
+DAC8562SDGSR,U9,Package_SO:VSSOP-10_3x3mm_P0.5mm,C481885,DAC8562SDGSR,Texas Instruments,16-Bit Dual SPI DAC (Ch A: VREF_IN 0.7-1.3V DVFS; Ch B: IBIAS_IN 20uA),1
+25MHz 10ppm,Y1,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,C9006,ABM8-25.000MHZ-B2-T,Abracon,25.000 MHz 10ppm 18pF SMD Crystal for Si5351A,1

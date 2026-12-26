@@ -1,0 +1,74 @@
+// ============================================================================
+// Non-Overlapping Dead-Time Controller & Gate Driver (Verilog-A)
+// Mirrors the DT / Level-Shifter / Gate Driver stage in VLSI_Shan Fig. 7.
+//
+// Logic convention (Synchronous Buck with PMOS High-Side, NMOS Low-Side):
+//   pwm_in = HIGH (> vdd/2): Turn ON High-Side PMOS (g_hs -> 0), Turn OFF LS NMOS (g_ls -> 0)
+//   pwm_in = LOW  (< vdd/2): Turn OFF High-Side PMOS (g_hs -> vdd), Turn ON LS NMOS (g_ls -> vdd)
+//
+// Non-overlapping dead-time (t_dead >= 0):
+//   - On rising pwm_in:  LS turns OFF immediately (g_ls -> 0), HS turns ON after t_dead (g_hs -> 0)
+//   - On falling pwm_in: HS turns OFF immediately (g_hs -> vdd), LS turns ON after t_dead (g_ls -> vdd)
+//   - When t_dead < 0 (used ONLY in Ch01 "break-it" shoot-through demo): creates deliberate overlap!
+//
+// Power accounting:
+//   Gate drive currents are drawn from (pvdd, pgnd) through realistic driver on-resistance r_drv,
+//   so total power measured at PVDD in Spectre accurately includes CV^2*f gate-drive loss!
+// ============================================================================
+`include "constants.vams"
+`include "disciplines.vams"
+
+module deadtime_driver(pwm_in, pvdd, pgnd, g_hs, g_ls);
+    input pwm_in;
+    inout pvdd, pgnd;
+    output g_hs, g_ls;
+    electrical pwm_in, pvdd, pgnd, g_hs, g_ls;
+
+    parameter real vdd    = 1.8;
+    parameter real t_dead = 1.5e-9;   // Non-overlapping dead-time [s]
+    parameter real t_rf   = 0.4e-9;   // Gate driver edge time [s]
+    parameter real r_drv  = 2.5;      // Tapered buffer output resistance [Ohm]
+
+    integer pwm_state;
+    real t_hs_delay, t_ls_delay;
+    real v_hs_tgt, v_ls_tgt;
+    real v_hs_cmd, v_ls_cmd;
+    real i_hs, i_ls;
+
+    analog begin
+        @(initial_step) begin
+            pwm_state = (V(pwm_in, pgnd) > 0.5 * vdd) ? 1 : 0;
+        end
+
+        @(cross(V(pwm_in, pgnd) - 0.5 * vdd, +1, 1e-12)) begin
+            pwm_state = 1;
+        end
+        @(cross(V(pwm_in, pgnd) - 0.5 * vdd, -1, 1e-12)) begin
+            pwm_state = 0;
+        end
+
+        // High-Side PMOS is active-LOW:
+        //   pwm_state=1 -> want g_hs=0   (turn ON  -> delayed by max(t_dead, 0))
+        //   pwm_state=0 -> want g_hs=vdd (turn OFF -> delayed by max(-t_dead, 0) for overlap demo)
+        v_hs_tgt = (pwm_state == 1) ? 0.0 : vdd;
+        t_hs_delay = (pwm_state == 1) ? max(t_dead, 0.0) : max(-t_dead, 0.0);
+
+        // Low-Side NMOS is active-HIGH:
+        //   pwm_state=1 -> want g_ls=0   (turn OFF -> delayed by max(-t_dead, 0))
+        //   pwm_state=0 -> want g_ls=vdd (turn ON  -> delayed by max(t_dead, 0))
+        v_ls_tgt = (pwm_state == 1) ? 0.0 : vdd;
+        t_ls_delay = (pwm_state == 0) ? max(t_dead, 0.0) : max(-t_dead, 0.0);
+
+        v_hs_cmd = transition(v_hs_tgt, t_hs_delay, t_rf, t_rf);
+        v_ls_cmd = transition(v_ls_tgt, t_ls_delay, t_rf, t_rf);
+
+        // Physical current-conserving push-pull driver stage powered by pvdd/pgnd
+        i_hs = (v_hs_cmd - V(g_hs, pgnd)) / r_drv;
+        i_ls = (v_ls_cmd - V(g_ls, pgnd)) / r_drv;
+
+        // Current sourced into gates (i > 0) comes from pvdd; sunk current (i < 0) goes to pgnd
+        I(g_hs, pgnd) <+ -i_hs;
+        I(g_ls, pgnd) <+ -i_ls;
+        I(pvdd, pgnd) <+ max(i_hs, 0.0) + max(i_ls, 0.0);
+    end
+endmodule

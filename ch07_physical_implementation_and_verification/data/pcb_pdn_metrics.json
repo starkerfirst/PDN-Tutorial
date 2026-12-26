@@ -1,0 +1,76 @@
+{
+  "board_stackup": "JLCPCB JLC06161H-3313 6-Layer 1.6mm FR4 (L1-L2 = 99.4 um, er = 4.05)",
+  "package": "QFN-64 (9x9 mm, 0.5 mm pitch, 5.2x5.2 mm EPAD with 5x5 0.30/0.55 mm vias)",
+  "simulator": "Cadence Spectre 24.1 (AC 10 kHz - 1 GHz + Closed-Loop 10-MHz Transient)",
+  "extracted_parasitics": {
+    "h_l1_l2_mm": 0.0994,
+    "sw_edge_to_edge_gap_mm": 2.475,
+    "L_hot_loop_6l_nH": 1.069,
+    "L_pcb_6l_nH": 1.567,
+    "R_pcb_6l_mOhm": 4.76,
+    "L_pcb_2l_nH": 6.68,
+    "R_pcb_2l_mOhm": 10.66,
+    "L_bw_self_nH": 2.25,
+    "L_pkg_1wire_nH": 2.38,
+    "R_pkg_1wire_mOhm": 122.92,
+    "L_pkg_4wire_nH": 0.487,
+    "R_pkg_4wire_mOhm": 7.02,
+    "L_epad_25via_pH": 1.7,
+    "L_back0201_mount_nH": 0.227,
+    "C_O_eff_uF": 8.6,
+    "C_die_nF": 22.0,
+    "f_pcb_res_6l_MHz": 1.371,
+    "f_pcb_res_2l_MHz": 0.664,
+    "f_die_res_4x_MHz": 48.61,
+    "f_die_res_1x_MHz": 22.0
+  },
+  "ac_pdn_impedance": {
+    "z_target_on_die_mOhm": 55.56,
+    "z_vo_100kHz_mOhm": 78.5,
+    "z_vo_1MHz_mOhm": 15.13,
+    "f_pcb_peak_configC_MHz": 1.039,
+    "z_vo_pcb_peak_configC_mOhm": 14.54,
+    "f_pcb_peak_configA_MHz": 1.259,
+    "z_core_die_peak_configA_mOhm": 952.61,
+    "f_die_peak_configA_MHz": 19.95,
+    "z_core_die_peak_configB_mOhm": 903.66,
+    "f_die_peak_configB_MHz": 20.73,
+    "z_core_die_peak_configC_mOhm": 808.63,
+    "f_die_peak_configC_MHz": 44.67,
+    "z_core_peak_reduction_factor_A_to_C": 1.18,
+    "z_core_10MHz_configA_mOhm": 286.98,
+    "z_core_10MHz_configC_mOhm": 57.21
+  },
+  "closed_loop_transient_0p81A_66ns": {
+    "cfgC_reactive": {
+      "vo_pre_V": 0.9015,
+      "vo_droop_mV": 45.64,
+      "vo_overshoot_mV": 1.63,
+      "vcore_1st_droop_mV": 43.59,
+      "vcore_2nd_droop_mV": 10.16,
+      "vcore_2nd_droop_abs_mV": 54.32,
+      "vcore_total_droop_mV": 54.32,
+      "vcore_2nd_droop_LSB": 1.69
+    },
+    "cfgC_proactive": {
+      "vo_pre_V": 0.9015,
+      "vo_droop_mV": 3.41,
+      "vo_overshoot_mV": 1.7,
+      "vcore_1st_droop_mV": 43.53,
+      "vcore_2nd_droop_mV": 8.07,
+      "vcore_2nd_droop_abs_mV": 19.69,
+      "vcore_total_droop_mV": 43.53,
+      "vcore_2nd_droop_LSB": 1.35
+    },
+    "cfgA_2L_proactive": {
+      "vo_pre_V": 0.9015,
+      "vo_droop_mV": 10.98,
+      "vo_overshoot_mV": 12.96,
+      "vcore_1st_droop_mV": 150.29,
+      "vcore_2nd_droop_mV": 16.92,
+      "vcore_2nd_droop_abs_mV": 127.63,
+      "vcore_total_droop_mV": 150.29,
+      "vcore_2nd_droop_LSB": 2.82
+    }
+  }
+}

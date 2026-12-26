@@ -1,0 +1,58 @@
+simulator lang=spectre
+global 0
+
+// Local 28nm HPC+ 1.8V BSIM4 PDK (set $TSMC28_MODEL_FILE at runtime)
+include "$TSMC28_MODEL_FILE" section=pre_simu
+include "$TSMC28_MODEL_FILE" section=ttmacro_mos_moscap
+
+ahdl_include "deadtime_driver.va"
+
+// ---- Tunable Buck & 28nm Power-Stage Parameters ----
+parameters vin=1.8 fsw=10M tsw=100n duty=0.50 i_load=0.40
+parameters l_val=120n r_dcr=0.12 r_route=0.06
+parameters co_val=8.6u rc_val=13.5m
+parameters t_dead=1.5n t_rf=0.4n r_drv=2.0
+parameters mult_p=700 mult_n=350
+parameters iq_ctrl=2.0m
+parameters vo_init=0.90 il_init=0.40 t_stop=1.6u
+
+// ---- Separate Power Supplies for Clean Loss Breakdown ----
+// Main power stage rail (measures HS switch + shoot-through + inductor power)
+vpvdd_pwr (pvdd_pwr 0) vsource dc=vin
+// Gate-driver rail (measures exact dynamic CV^2*f gate-drive loss)
+vpvdd_drv (pvdd_drv 0) vsource dc=vin
+// Control-circuit quiescent rail (error amp, comparator, clock, current sensor)
+vpvdd_q   (pvdd_q   0) vsource dc=vin
+iq_sink   (pvdd_q   0) isource dc=iq_ctrl
+
+// ---- Open-Loop 10 MHz PWM Generator ----
+vpwm (pwm 0) vsource type=pulse val0=0 val1=vin rise=0.2n fall=0.2n width=(duty*tsw - 0.2n) period=tsw
+
+// ---- Dead-Time Controller & Gate Driver ----
+xdrv (pwm pvdd_drv 0 g_hs g_ls) deadtime_driver vdd=vin t_dead=t_dead t_rf=t_rf r_drv=r_drv
+
+// ---- TSMC 28nm 1.8V Synchronous Buck Power Stage ----
+// High-Side PMOS (Source=PVDD, Drain=SW_DIE, Bulk=PVDD)
+// Total Width: Wp = 20u * mult_p (default 14 mm), Wn = 20u * mult_n (default 7 mm)
+mp_hs (sw_die g_hs pvdd_pwr pvdd_pwr) pch_18_mac l=150n w=20u nf=10 multi=mult_p
+mn_ls (sw_die g_ls 0        0       ) nch_18_mac l=150n w=20u nf=10 multi=mult_n
+
+// On-die power metal + pad + bondwire interconnect resistance
+r_pkg (sw_die sw) resistor r=r_route
+
+// ---- Off-Chip LC Output Filter (Paper Specs: L=120nH, Co=8.6uF, Rc=13.5mOhm) ----
+l_buck (sw l_mid) inductor l=l_val ic=il_init
+r_ind  (l_mid vo) resistor r=r_dcr
+
+c_out  (vo co_int) capacitor c=co_val ic=vo_init
+r_esr  (co_int 0)  resistor r=rc_val
+
+// ---- DC Load Current Sink ----
+i_sink (vo 0) isource dc=i_load
+
+// Initial conditions to reach periodic steady-state cleanly within ~1.6 us
+ic vo=vo_init co_int=0
+
+save pvdd_pwr vpvdd_pwr:p vpvdd_drv:p vpvdd_q:p pwm g_hs g_ls sw sw_die vo l_buck:1 i_sink:p
+
+tran1 tran stop=t_stop maxstep=0.5n errpreset=moderate

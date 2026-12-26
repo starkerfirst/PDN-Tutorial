@@ -1,0 +1,54 @@
+// ============================================================================
+// Exact Cycle-Averaged Steady-State Duty Trimmer (Verilog-A)
+// Used ONLY in Ch01 power-stage steady-state characterization so that the
+// cycle-averaged inductor current <I_L> locks accurately to i_load across any
+// dead-time or 28nm MOSFET sizing (full PCMC control is built in Ch02).
+// ============================================================================
+`include "constants.vams"
+`include "disciplines.vams"
+
+module ss_duty_pwm(il_sense, pwm_out);
+    input il_sense;
+    output pwm_out;
+    electrical il_sense, pwm_out;
+
+    parameter real vdd      = 1.8;
+    parameter real fsw      = 10.0e6;
+    parameter real d_init   = 0.50;
+    parameter real il_ref   = 0.40;
+    parameter real k_trim   = 0.25;
+
+    real tsw, d_cmd, t_next_fall;
+    real il_int, il_int_prev, il_avg_cycle;
+    integer pwm_state;
+
+    analog begin
+        tsw = 1.0 / fsw;
+        il_int = idt(V(il_sense), 0.0);
+
+        @(initial_step) begin
+            d_cmd = d_init;
+            il_int_prev = 0.0;
+            pwm_state = 1;
+            t_next_fall = d_cmd * tsw;
+        end
+
+        @(timer(0.0, tsw)) begin
+            if ($abstime > 0.5 * tsw) begin
+                il_avg_cycle = (il_int - il_int_prev) / tsw;
+                d_cmd = d_cmd + k_trim * (il_ref - il_avg_cycle);
+                if (d_cmd < 0.04) d_cmd = 0.04;
+                if (d_cmd > 0.96) d_cmd = 0.96;
+            end
+            il_int_prev = il_int;
+            pwm_state = 1;
+            t_next_fall = $abstime + d_cmd * tsw;
+        end
+
+        @(timer(t_next_fall)) begin
+            pwm_state = 0;
+        end
+
+        V(pwm_out) <+ transition(pwm_state ? vdd : 0.0, 0.0, 0.2e-9, 0.2e-9);
+    end
+endmodule

@@ -1,0 +1,389 @@
+{
+  "metadata": {
+    "design": "shan_chip_top",
+    "process_node": "28nm HPC+ 1P9M (6X1Z1U + UT-AlRDL)",
+    "package": "QFN-64 (64 perimeter wirebond CUP pads + exposed thermal pad)",
+    "target_frequency_mhz": 200.0,
+    "target_period_ns": 5.0,
+    "tools": {
+      "pnr": "Cadence Innovus 21.13",
+      "sta_and_power": "Synopsys PrimeTime / PrimePower T-2022.03-SP5",
+      "ir_em": "Cadence Voltus 21.14",
+      "gate_sdf_sim": "Cadence Xcelium 25.03"
+    }
+  },
+  "floorplan_and_physical": {
+    "die_width_um": 2000.0,
+    "die_height_um": 2000.0,
+    "die_area_mm2": 4.0,
+    "sealring_reserve_margin_um": 25.0,
+    "bondpad_outer_extent_um": [28.34, 28.34, 1971.66, 1971.66],
+    "io_ring_outer_box_um": [40.0, 40.0, 1960.0, 1960.0],
+    "io_ring_inner_box_um": [150.0, 150.0, 1850.0, 1850.0],
+    "digital_core_box_um": [182.0, 910.8, 1817.9, 1818.0],
+    "digital_power_ring_box_um": [158.0, 890.0, 1842.0, 1842.0],
+    "ivr_macro": {
+      "instance": "u_ivr_macro",
+      "cell": "shan_ivr_macro",
+      "box_um": [310.1, 185.4, 1690.1, 885.4],
+      "width_um": 1380.0,
+      "height_um": 700.0,
+      "area_mm2": 0.966,
+      "placement_halo_um": 12.0,
+      "orient": "R0"
+    },
+    "sram_macros": {
+      "total_instances": 15,
+      "unique_types": 6,
+      "total_area_um2": 211800.619,
+      "total_area_mm2": 0.2118,
+      "placement_halo_um": 8.0,
+      "breakdown": {
+        "SRAM_SP_2048x64_UHD": {"count": 2, "area_um2": 53696.474},
+        "SRAM_SP_1024x64_UHD": {"count": 4, "area_um2": 57047.892},
+        "SRAM_DP_256x128_UHD": {"count": 4, "area_um2": 79937.158},
+        "SRAM_SP_512x64_UHD": {"count": 1, "area_um2": 8270.992},
+        "SRAM_SP_512x32_UHD": {"count": 2, "area_um2": 9324.370},
+        "SRAM_SP_64x32_UHD": {"count": 2, "area_um2": 3523.733}
+      }
+    },
+    "io_and_bondpads": {
+      "active_io_cells": 64,
+      "pads_per_side": {"south": 16, "east": 16, "north": 16, "west": 16},
+      "cup_bondpads": 64,
+      "cup_bondpad_cell": "CUP_BONDPAD_60U",
+      "corner_cells": 4,
+      "domain_isolation_cuts": 2,
+      "padring_filler_cells": 308,
+      "total_padring_cells": 378
+    },
+    "cell_and_utilization_stats": {
+      "total_instances": 673686,
+      "hard_macros_total": 80,
+      "stdcells_total": 673228,
+      "logic_and_cts_cells": 224157,
+      "logic_and_cts_area_um2": 218321.46,
+      "antenna_diodes": 40,
+      "dcap_cells": 215060,
+      "dcap_area_um2": 900088.06,
+      "dcap_estimated_cap_nf": 6.751,
+      "dcap_by_type": {
+        "DCAP64": 93157,
+        "DCAP32": 6059,
+        "DCAP16": 36422,
+        "DCAP8": 21795,
+        "DCAP4": 57627
+      },
+      "filler_cells": 178214,
+      "filler_area_um2": 53881.51,
+      "welltap_cells": 46903,
+      "endcap_cells": 8894,
+      "active_stdcell_density_pct": 18.575,
+      "filled_stdcell_density_pct": 99.740
+    },
+    "routing_and_cts": {
+      "total_nets": 240102,
+      "total_pins": 757846,
+      "total_signal_wirelength_um": 3226326.40,
+      "total_signal_wirelength_m": 3.2263,
+      "wirelength_by_layer_um": {
+        "M2": 509021.96,
+        "M3": 842426.80,
+        "M4": 787604.29,
+        "M5": 512076.36,
+        "M6": 477868.40,
+        "M7": 93196.80,
+        "M8": 4026.40,
+        "M9": 105.40
+      },
+      "total_signal_vias": 1671459,
+      "vias_by_layer": {
+        "VIA1": 526397,
+        "VIA2": 666271,
+        "VIA3": 337403,
+        "VIA4": 103841,
+        "VIA5": 29222,
+        "VIA6": 7847,
+        "VIA7": 430,
+        "VIA8": 48
+      },
+      "cts_clk_100m": {
+        "constrained_sinks": 46657,
+        "ss_late_skew_ps": 60.0,
+        "ss_late_min_latency_ns": 1.464,
+        "ss_late_max_latency_ns": 1.524,
+        "ss_late_stddev_ps": 13.0,
+        "tt_late_skew_ps": 91.0,
+        "tt_late_avg_latency_ns": 1.086
+      },
+      "cts_jtag_tck": {
+        "constrained_sinks": 310,
+        "ss_late_skew_ps": 60.0,
+        "tt_late_skew_ps": 44.0
+      }
+    },
+    "innovus_physical_verification": {
+      "connectivity_violations": 0,
+      "connectivity_warnings": 0,
+      "antenna_violations": 0,
+      "si_glitch_violations": 0,
+      "postroute_setup_wns_ns": 0.000,
+      "postroute_setup_tns_ns": 0.000,
+      "postroute_setup_violating_paths": 0,
+      "postroute_setup_total_paths": 50399,
+      "postroute_hold_wns_ns": 0.014,
+      "postroute_hold_tns_ns": 0.000,
+      "postroute_hold_violating_paths": 0,
+      "postroute_hold_total_paths": 50383,
+      "note_calibre_signoff": "Abstract-LEF verify_drc markers are primarily macro OBS/PG mesh via-enclosure checks; final tapeout DRC/LVS runs on merged full-chip GDS with Calibre."
+    },
+    "gds_handoff_sref_summary": {
+      "dbu_per_um": 1000,
+      "unique_external_srefs": 260,
+      "total_sref_instances": 673686,
+      "ivr_macro_srefs": 1,
+      "sram_macro_srefs": 15,
+      "bondpad_srefs": 64,
+      "io_ring_srefs": 378,
+      "dcap_srefs": 215060,
+      "filler_srefs": 178214,
+      "welltap_and_endcap_srefs": 55797,
+      "logic_stdcell_srefs": 224157
+    }
+  },
+  "primetime_3corner_sta": {
+    "target_clock_mhz": 200.0,
+    "target_period_ns": 5.0,
+    "spef_annotation_coverage_pct": 100.0,
+    "annotated_internal_nets": 221525,
+    "total_setup_violations_all_corners": 0,
+    "total_hold_violations_all_corners": 0,
+    "corners": {
+      "ss": {
+        "pvt": "SSG 0.81V, 0C, cworst_T",
+        "clk_100m_setup_wns_ns": 0.1132,
+        "clk_100m_setup_tns_ns": 0.0,
+        "clk_100m_setup_violating_paths": 0,
+        "clk_100m_fmax_mhz": 204.63,
+        "clk_100m_hold_wns_ns": 0.0799,
+        "clk_100m_hold_tns_ns": 0.0,
+        "clk_100m_hold_violating_paths": 0,
+        "jtag_tck_setup_wns_ns": 0.0000,
+        "jtag_tck_hold_wns_ns": 0.1781,
+        "clock_gating_setup_wns_ns": 0.4303,
+        "clock_gating_hold_wns_ns": 0.1335,
+        "async_default_setup_wns_ns": 4.3167,
+        "async_default_hold_wns_ns": 0.1339
+      },
+      "tt": {
+        "pvt": "TT 0.90V, 25C, typical",
+        "clk_100m_setup_wns_ns": 1.2906,
+        "clk_100m_setup_tns_ns": 0.0,
+        "clk_100m_setup_violating_paths": 0,
+        "clk_100m_fmax_mhz": 269.59,
+        "clk_100m_hold_wns_ns": 0.0322,
+        "clk_100m_hold_tns_ns": 0.0,
+        "clk_100m_hold_violating_paths": 0,
+        "jtag_tck_setup_wns_ns": 0.0000,
+        "jtag_tck_hold_wns_ns": 0.0864,
+        "clock_gating_setup_wns_ns": 1.9476,
+        "clock_gating_hold_wns_ns": 0.0831,
+        "async_default_setup_wns_ns": 4.4900,
+        "async_default_hold_wns_ns": 0.0810
+      },
+      "ff": {
+        "pvt": "FFG 0.99V, 0C, cbest_T",
+        "clk_100m_setup_wns_ns": 1.9622,
+        "clk_100m_setup_tns_ns": 0.0,
+        "clk_100m_setup_violating_paths": 0,
+        "clk_100m_fmax_mhz": 329.19,
+        "clk_100m_hold_wns_ns": 0.0045,
+        "clk_100m_hold_tns_ns": 0.0,
+        "clk_100m_hold_violating_paths": 0,
+        "jtag_tck_setup_wns_ns": 0.0000,
+        "jtag_tck_hold_wns_ns": 0.0383,
+        "clock_gating_setup_wns_ns": 2.6769,
+        "clock_gating_hold_wns_ns": 0.0464,
+        "async_default_setup_wns_ns": 4.5780,
+        "async_default_hold_wns_ns": 0.0487
+      }
+    }
+  },
+  "gate_level_sdf_simulation": {
+    "simulator": "Cadence Xcelium 25.03",
+    "sdf_corner": "TT 0.90V, 25C (MAXIMUM triplet annotation)",
+    "status": "PASS",
+    "functional_errors": 0,
+    "runtime_timing_violations": 0,
+    "sim_duration_ns": 370860,
+    "sim_clock_mhz": 100.0,
+    "verified_checks": {
+      "rocket_gemmini_soc_busy_cycles": 36515,
+      "spi_chip_id_hex": "0x5a",
+      "xpp_ff_code_baseline": 43,
+      "xpp_ff_code_peak": 237,
+      "xpp_ff_code_settled": 43,
+      "ape_calibration_events": 2,
+      "sensor_fifo_pop_ok": "8/8",
+      "sens_clk_edges": 18513
+    },
+    "vcd_phase_windows_ns": {
+      "rocket_idle": [2400.0, 3200.0],
+      "gemmini_active": [315000.0, 315800.0],
+      "stressor_step_peak": [315800.0, 317440.0],
+      "post_burst_recovery": [317440.0, 318240.0]
+    }
+  },
+  "post_pnr_power_and_current": {
+    "corner": "TT 0.90V, 25C (coupled SPEF + real post-PnR Gate+SDF VCD @ 100 MHz)",
+    "waveform_interval_ns": 5.0,
+    "trace_samples": 808,
+    "phases_100mhz_measured": {
+      "rocket_idle": {
+        "window_ns": [2400.0, 3200.0],
+        "chip_total_mw": 12.55,
+        "chip_internal_mw": 3.93,
+        "chip_switching_mw": 1.98,
+        "chip_leakage_mw": 6.64,
+        "soc_core_total_mw": 5.20,
+        "soc_core_internal_mw": 2.93,
+        "soc_core_switching_mw": 1.13,
+        "soc_core_leakage_mw": 1.14,
+        "soc_core_avg_current_ma": 5.78,
+        "soc_core_5ns_peak_current_ma": 6.88
+      },
+      "gemmini_active": {
+        "window_ns": [315000.0, 315800.0],
+        "chip_total_mw": 16.90,
+        "chip_internal_mw": 7.37,
+        "chip_switching_mw": 2.86,
+        "chip_leakage_mw": 6.67,
+        "chip_5ns_peak_mw": 27.28,
+        "soc_core_total_mw": 10.04,
+        "soc_core_internal_mw": 6.62,
+        "soc_core_switching_mw": 2.26,
+        "soc_core_leakage_mw": 1.17,
+        "soc_core_avg_current_ma": 11.16,
+        "soc_core_5ns_peak_mw": 19.69,
+        "soc_core_5ns_peak_current_ma": 21.88,
+        "subblocks_mw": {
+          "u_chipyard_soc": 9.08,
+          "tile_prci_domain": 8.25,
+          "u_ape": 0.369,
+          "u_xpp": 0.149,
+          "u_stressor": 0.0896,
+          "u_sens_bridge": 0.0602,
+          "u_spi_host": 0.0557
+        }
+      },
+      "stressor_step_peak": {
+        "window_ns": [315800.0, 317440.0],
+        "chip_total_mw": 19.33,
+        "chip_internal_mw": 9.05,
+        "chip_switching_mw": 3.61,
+        "chip_leakage_mw": 6.67,
+        "chip_5ns_peak_mw": 34.57,
+        "soc_core_total_mw": 12.48,
+        "soc_core_8bank_plateau_mw": 12.98,
+        "soc_core_internal_mw": 8.31,
+        "soc_core_switching_mw": 3.01,
+        "soc_core_leakage_mw": 1.17,
+        "soc_core_avg_current_ma": 13.87,
+        "soc_core_8bank_plateau_current_ma": 14.42,
+        "soc_core_5ns_peak_mw": 24.57,
+        "soc_core_5ns_peak_current_ma": 27.30,
+        "subblocks_mw": {
+          "u_chipyard_soc": 9.05,
+          "tile_prci_domain": 8.21,
+          "u_stressor_8banks": 2.47,
+          "u_ape": 0.409,
+          "u_xpp": 0.186,
+          "u_sens_bridge": 0.0692,
+          "u_spi_host": 0.0557
+        }
+      },
+      "post_burst_recovery": {
+        "window_ns": [317440.0, 318240.0],
+        "chip_total_mw": 16.72,
+        "soc_core_total_mw": 9.91,
+        "soc_core_avg_current_ma": 11.03
+      }
+    },
+    "ivr_quiescent_and_io_overhead_mw": {
+      "u_ivr_macro_quiescent_leakage_mw": 5.497,
+      "io_pad_ring_total_mw": 1.350
+    },
+    "projected_200mhz_soc_core_mw": {
+      "rocket_idle_mw": 9.26,
+      "gemmini_active_mw": 18.92,
+      "stressor_step_peak_avg_mw": 23.80,
+      "stressor_8bank_plateau_mw": 24.79
+    },
+    "scaled_mixed_signal_step_benchmark": {
+      "idle_baseline_a": 0.100,
+      "step_delta_a": 0.810,
+      "plateau_target_a": 0.910,
+      "step_edge_time_ns": 66.0,
+      "csv_columns": [
+        "time_ns",
+        "phase",
+        "p_chip_mw",
+        "p_core_mw",
+        "p_stressor_mw",
+        "i_core_a_measured",
+        "i_core_a_cycle_avg",
+        "i_core_a_200mhz_equiv",
+        "i_core_a_scaled_0p81a_step",
+        "i_step_0p81a_66ns_a"
+      ]
+    }
+  },
+  "voltus_ir_drop_and_em": {
+    "tool": "Cadence Voltus 21.14",
+    "power_grid_nets": ["VDD_CORE (0.900V)", "VSS_CORE (0.000V)"],
+    "vcd_annotation_coverage_pct": 100.0,
+    "voltus_vs_ptpx_power_correlation_pct": 97.3,
+    "voltus_static_power_mw": 19.871,
+    "voltus_dynamic_power_mw": 19.802,
+    "static_ir_drop": {
+      "vdd_core_min_v": 0.898079,
+      "vdd_core_avg_v": 0.898803,
+      "vdd_core_worst_drop_mv": 1.921,
+      "vdd_core_ir_violations_vs_45mv": 0,
+      "vss_core_max_v": 0.002064,
+      "vss_core_avg_v": 0.001359,
+      "vss_core_worst_bounce_mv": 2.064,
+      "vss_core_ir_violations_vs_45mv": 0,
+      "combined_effective_vmin_v": 0.8960,
+      "combined_worst_ir_drop_mv": 3.985,
+      "combined_worst_ir_drop_pct_vdd": 0.443,
+      "vdd_core_resistor_elements": 1553128,
+      "vss_core_resistor_elements": 1619925
+    },
+    "dynamic_ir_drop_conservative_no_dcap_pgv": {
+      "simulation_resolution_ps": 100,
+      "simulation_window_ns": 10.0,
+      "grid_plus_load_cap_nf": 0.452,
+      "uncredited_placed_dcap_est_nf": 6.751,
+      "peak_dynamic_vdd_vsrc_current_ma": 297.96,
+      "peak_dynamic_vss_vsrc_current_ma": 267.20,
+      "vdd_core_min_v": 0.85131,
+      "vdd_core_avg_v": 0.87630,
+      "vdd_core_worst_drop_mv": 48.69,
+      "vss_core_max_bounce_mv": 41.38,
+      "vss_core_avg_bounce_mv": 23.67,
+      "vss_core_ir_violations_vs_45mv": 0,
+      "note": "Conservative upper bound modeled with tech-only PGV (0.452 nF grid+load cap) before crediting 215,060 placed thin-oxide DCAP cells (~6.751 nF)."
+    },
+    "electromigration_ircx_85c": {
+      "em_temperature_c": 85.0,
+      "static_avg_vdd_worst_j_over_jmax_pct": 3.145,
+      "static_avg_vss_worst_j_over_jmax_pct": 5.449,
+      "static_avg_em_violations": 0,
+      "dynamic_rms_vdd_worst_jrms_over_jmax_pct": 13.180,
+      "dynamic_rms_vss_worst_jrms_over_jmax_pct": 33.879,
+      "dynamic_rms_em_violations": 0,
+      "status": "PASS (0 violations across static avg and dynamic RMS IRCX rules)"
+    }
+  }
+}

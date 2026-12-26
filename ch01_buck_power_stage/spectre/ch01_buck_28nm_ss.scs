@@ -1,0 +1,58 @@
+simulator lang=spectre
+global 0
+
+// Local 28nm HPC+ 1.8V BSIM4 PDK (set $TSMC28_MODEL_FILE at runtime)
+include "$TSMC28_MODEL_FILE" section=pre_simu
+include "$TSMC28_MODEL_FILE" section=ttmacro_mos_moscap
+
+ahdl_include "deadtime_driver.va"
+ahdl_include "ss_duty_pwm.va"
+
+// ---- Power Stage & Testbench Parameters ----
+// Sized for ~0.83 mm^2 integrated converter area (Fig. 10):
+//   Wp = 20u * 600 = 12 mm (pch_18_mac), Wn = 20u * 300 = 6 mm (nch_18_mac)
+//   Inductor L = 120 nH (0603 SMD, DCR = 160 mOhm) + pad/bondwire/metal route = 140 mOhm
+parameters vin=1.8 fsw=10M vo_tgt=0.90 i_load=0.40 d_init=0.55
+parameters l_val=120n r_dcr=0.16 r_route=0.14
+parameters co_val=8.6u rc_val=13.5m
+parameters t_dead=1.5n t_rf=0.4n r_drv=2.0
+parameters mult_p=600 mult_n=300
+parameters iq_ctrl=1.5m
+parameters t_stop=1.2u
+
+// ---- Power Supplies (Separated for Exact Loss Breakdown) ----
+vpvdd_pwr (pvdd_pwr 0) vsource dc=vin
+vpvdd_drv (pvdd_drv 0) vsource dc=vin
+vpvdd_q   (pvdd_q   0) vsource dc=vin
+iq_sink   (pvdd_q   0) isource dc=iq_ctrl
+
+// ---- Cycle-by-Cycle Periodic Steady-State PWM Driver ----
+// Measures IL via 1 V/A zero-ohm CCVS (Spectre ccvs uses transresistance `rm`)
+hil_meas (il_v 0) ccvs probe=v_il_sense rm=1.0
+xpwm (il_v pwm) ss_duty_pwm vdd=vin fsw=fsw d_init=d_init il_ref=i_load k_trim=0.18
+
+// ---- Dead-Time & Gate Driver ----
+xdrv (pwm pvdd_drv 0 g_hs g_ls) deadtime_driver vdd=vin t_dead=t_dead t_rf=t_rf r_drv=r_drv
+
+// ---- TSMC 28nm 1.8V Synchronous Buck Power MOSFETs ----
+mp_hs (sw_die g_hs pvdd_pwr pvdd_pwr) pch_18_mac l=150n w=20u nf=10 multi=mult_p
+mn_ls (sw_die g_ls 0        0       ) nch_18_mac l=150n w=20u nf=10 multi=mult_n
+
+// On-die routing + pad + bondwire resistance
+r_pkg (sw_die sw) resistor r=r_route
+
+// ---- Off-Chip LC Output Filter (L=120nH, Co=8.6uF, Rc=13.5mOhm) ----
+v_il_sense (sw sw_s) vsource dc=0
+l_buck (sw_s l_mid) inductor l=l_val ic=i_load
+r_ind  (l_mid vo)   resistor r=r_dcr
+
+c_out  (vo co_int) capacitor c=co_val ic=vo_tgt
+r_esr  (co_int 0)  resistor r=rc_val
+
+i_sink (vo 0) isource dc=i_load
+
+ic vo=vo_tgt co_int=0
+
+save vpvdd_pwr:p vpvdd_drv:p vpvdd_q:p pwm g_hs g_ls sw sw_die vo v_il_sense:p
+
+tran1 tran stop=t_stop maxstep=1n errpreset=moderate

@@ -1,0 +1,69 @@
+// ============================================================================
+// High-Speed PWM Comparator + Leading-Edge Blanking + Clocked RS Latch (Verilog-A)
+// Mirrors the PWM Comparator, RS Latch, and 10-MHz CLK in VLSI_Shan Fig. 7.
+//
+// Cycle-by-cycle Peak Current Mode Control (PCMC) operation:
+//   1. Rising edge of 10-MHz `clk` SETS latch (pwm_out -> HIGH, HS PMOS ON).
+//   2. Inductor current IL ramps UP; sensed voltage `v_sen_sum = Ri*IL + V_slope`
+//      rises toward the peak-current command `v_ctrl = V_C (feedback) + V_FF (feedforward)`.
+//   3. After leading-edge blanking (t_blank), the instant `v_sen_sum >= v_ctrl`,
+//      the comparator RESETS latch (pwm_out -> LOW, HS OFF, LS ON, IL ramps DOWN).
+//   4. Max-duty timeout (d_max * tsw) guarantees reset even during extreme transients.
+// ============================================================================
+`include "constants.vams"
+`include "disciplines.vams"
+
+module pwm_rslatch(clk, v_ctrl, v_sen_sum, pwm_out);
+    input clk, v_ctrl, v_sen_sum;
+    output pwm_out;
+    electrical clk, v_ctrl, v_sen_sum, pwm_out;
+
+    parameter real vdd     = 1.8;
+    parameter real fsw     = 10.0e6;
+    parameter real t_blank = 6.0e-9;   // Leading-edge blanking [s] (ignores SW ringing)
+    parameter real d_max   = 0.92;     // Maximum allowed duty cycle
+    parameter real t_prop  = 1.0e-9;   // Comparator + latch propagation delay [s]
+    parameter real t_rf    = 0.25e-9;  // Output rise/fall edge time [s]
+
+    integer q_state;
+    real t_set, t_max_off, tsw;
+
+    analog begin
+        tsw = 1.0 / fsw;
+        @(initial_step) begin
+            q_state   = 1;
+            t_set     = 0.0;
+            t_max_off = d_max * tsw;
+        end
+
+        // 1) SET on rising edge of 10 MHz clock
+        @(cross(V(clk) - 0.5 * vdd, +1, 1e-12)) begin
+            q_state   = 1;
+            t_set     = $abstime;
+            t_max_off = $abstime + d_max * tsw;
+        end
+
+        // 2) RESET on PWM comparator trip (after leading-edge blanking)
+        @(cross(V(v_sen_sum) - V(v_ctrl), +1, 1e-12)) begin
+            if ((q_state == 1) && (($abstime - t_set) >= t_blank)) begin
+                q_state = 0;
+            end
+        end
+
+        // Also check immediately when blanking ends (in case v_sen_sum already > v_ctrl!)
+        @(timer(t_set + t_blank)) begin
+            if ((q_state == 1) && (V(v_sen_sum) >= V(v_ctrl))) begin
+                q_state = 0;
+            end
+        end
+
+        // 3) Safety RESET at maximum duty cycle
+        @(timer(t_max_off)) begin
+            if (q_state == 1) begin
+                q_state = 0;
+            end
+        end
+
+        V(pwm_out) <+ transition(q_state ? vdd : 0.0, t_prop, t_rf, t_rf);
+    end
+endmodule

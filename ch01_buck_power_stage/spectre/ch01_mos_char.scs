@@ -1,0 +1,30 @@
+simulator lang=spectre
+global 0
+
+// Local 28nm HPC+ 1.8V BSIM4 model (set $TSMC28_MODEL_FILE at runtime)
+include "$TSMC28_MODEL_FILE" section=pre_simu
+include "$TSMC28_MODEL_FILE" section=ttmacro_mos_moscap
+
+parameters l_mos=150n w_finger=20u nf_mos=10 mult_n=400 mult_p=800 vdd_val=1.8
+
+// --- 1) DC On-Resistance Test (Linear Region, Vds = 50 mV) ---
+vdd_dc  (vdd 0) vsource dc=vdd_val
+vds_n   (vd_n 0) vsource dc=0.05
+vg_n    (vg_n 0) vsource dc=vdd_val
+mn_dc   (vd_n vg_n 0 0) nch_18_mac l=l_mos w=w_finger nf=nf_mos multi=mult_n
+
+vds_p   (vdd vd_p) vsource dc=0.05
+vg_p    (vg_p 0) vsource dc=0
+mp_dc   (vd_p vg_p vdd vdd) pch_18_mac l=l_mos w=w_finger nf=nf_mos multi=mult_p
+
+// --- 2) Dynamic Gate Charge / Gate Capacitance Test (10 MHz ramp 0 -> 1.8 V) ---
+vg_ramp_n (vg_rn 0) vsource type=pwl wave=[0 0 1n 0 3n vdd_val 10n vdd_val]
+mn_cg     (0 vg_rn 0 0) nch_18_mac l=l_mos w=w_finger nf=nf_mos multi=mult_n
+
+vg_ramp_p (vg_rp 0) vsource type=pwl wave=[0 vdd_val 1n vdd_val 3n 0 10n 0]
+mp_cg     (vdd vg_rp vdd vdd) pch_18_mac l=l_mos w=w_finger nf=nf_mos multi=mult_p
+
+save vds_n:p vds_p:p vg_ramp_n:p vg_ramp_p:p vg_rn vg_rp
+
+dc1   dc
+tran1 tran stop=6n maxstep=50p

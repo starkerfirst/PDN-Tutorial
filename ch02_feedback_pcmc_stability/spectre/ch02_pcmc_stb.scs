@@ -1,0 +1,71 @@
+simulator lang=spectre
+global 0
+
+// ============================================================================
+// Chapter 02: Peak Current Mode Control (PCMC) Small-Signal Stability Testbench
+// Uses industry-standard Cadence Spectre `stb` analysis with `iprobe` (Tian's method)
+// to measure exact Loop Gain T(s), Crossover Frequency fc, Phase Margin (PM),
+// and Gain Margin (GM) of the VLSI_Shan 10-MHz Buck Regulator!
+//
+// Plant model: Exact Ridley small-signal averaged PCMC model
+//   G_vc(s) = (1 / Ri) * Z_out(s) * H_e(s) * K_m
+// where:
+//   - Ri = 0.5 Ohm: current sensor transimpedance gain (V_sen = Ri * I_L)
+//   - Z_out(s) = R_load || (R_C + 1/(s*C_O))  [Co=8.6uF, Rc=13.5mOhm]
+//   - H_e(s) = 1 / (1 + s/(wn*Qp) + s^2/wn^2) [Nyquist double-pole at fsw/2 = 5 MHz]
+//   - K_m = 1 / (1 + (m_a / S_n) * (D / (1-D)) ... ) captures slope-comp gain attenuation
+// ============================================================================
+ahdl_include "error_amp_gm.va"
+
+parameters vin=1.8 vo_ref=0.90 fsw=10M l_val=120n co_val=8.6u rc_val=13.5m
+parameters r_load=2.0 ri_sen=0.50 m_a=5.0e6
+// Type-II Compensator parameters (on-die 28nm RC values)
+parameters gm_ea=200u rz_val=51k cz_val=52p cp_val=2.2p
+
+// Derived Ridley PCMC sampling parameters
+parameters duty=vo_ref/vin
+parameters sn_slope=ri_sen*(vin-vo_ref)/l_val
+parameters sf_slope=ri_sen*vo_ref/l_val
+parameters mc_ratio=1.0 + m_a/sn_slope
+parameters wn_samp=3.14159265*fsw
+// Qp = 1 / (pi * (mc*(1-D) - 0.5)); clamp positive for AC/STB or let user see peaking!
+parameters qp_den=3.14159265*(mc_ratio*(1.0 - duty) - 0.5)
+// Map H_e(s) = 1 / (1 + s*R_he*C_he + s^2*L_he*C_he) with C_he=1n, L_he=1/(wn^2*C_he)
+parameters c_he=1n
+parameters l_he=1.0/(wn_samp*wn_samp*c_he)
+parameters r_he=qp_den/(wn_samp*c_he)
+// Effective current-loop DC transconductance including slope-comp damping
+parameters g_cs=1.0/(ri_sen * (1.0 + (m_a/sf_slope)*0.35))
+
+// --- Reference Voltage ---
+vref_src (vref 0) vsource dc=vo_ref
+
+// --- Feedback Path with Spectre Stability Probe (iprobe) ---
+iprb_loop (vo vfb) iprobe
+
+// --- Error Amplifier (OTA) + Explicit Physical Type-II RC Network ---
+xea (vref vfb vc) error_amp_gm gm=gm_ea ro=5M i_max=200u v_min=0.05 v_max=1.65 v_bias=0.60
+
+// Physical Type-II RC Compensation Network on node `vc`
+rz_comp (vc vc_z) resistor  r=rz_val
+cz_comp (vc_z 0)  capacitor c=cz_val
+cp_comp (vc 0)    capacitor c=cp_val
+
+// --- Inner Current Loop Sampling Dynamics H_e(s) (2nd-order RLC analog at fsw/2=5MHz) ---
+e_he_in (he_in 0 vc 0) vcvs gain=1.0
+l_samp  (he_in he_mid) inductor  l=l_he
+r_samp  (he_mid vc_eff) resistor r=r_he
+c_samp  (vc_eff 0)     capacitor c=c_he
+
+// --- Controlled Inductor Current Source driving Output Cap + ESR + Load ---
+// DC operating bias ensures Vo_dc = vo_ref so OTA operates in linear region!
+g_ind (0 vo vc_eff 0) vccs gm=g_cs
+i_dc_bias (0 vo) isource dc=(vo_ref/r_load - g_cs*0.60)
+
+c_out (vo co_int) capacitor c=co_val
+r_esr (co_int 0)  resistor  r=rc_val
+r_ld  (vo 0)      resistor  r=r_load
+
+// --- AC Transfer Functions (Open-loop Compensator + Plant check) & STB Loop Stability ---
+dc1  dc
+stb1 stb start=100 stop=20M dec=40 probe=iprb_loop

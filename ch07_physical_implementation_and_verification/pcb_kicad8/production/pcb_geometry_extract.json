@@ -1,0 +1,44 @@
+{
+  "board_mm": {
+    "width": 100.0,
+    "height": 85.0,
+    "thickness": 1.6
+  },
+  "stackup": {
+    "name": "JLCPCB JLC06161H-3313",
+    "layers": 6,
+    "t_cu_outer_mm": 0.035,
+    "t_cu_inner_mm": 0.0175,
+    "h_l1_l2_mm": 0.0994,
+    "er_3313": 4.05,
+    "h_l2_l3_mm": 0.55,
+    "h_l3_l4_mm": 0.116,
+    "h_l4_l5_mm": 0.55,
+    "h_l5_l6_mm": 0.0994
+  },
+  "hot_loop_geometry_mm": {
+    "sw_bridge_len_mm": 3.825,
+    "sw_pad_to_pad_center_mm": 4.211,
+    "sw_edge_to_edge_gap_mm": 2.475,
+    "sw_pour_width_mm": 2.1,
+    "vo_l1_to_co_mm": 2.317,
+    "vo_co_to_u1_mm": 3.325,
+    "vo_pour_width_mm": 2.4,
+    "pvdd_c1_to_u1_mm": 3.12,
+    "epad_via_count": 25,
+    "epad_via_drill_mm": 0.3,
+    "epad_via_pad_mm": 0.55,
+    "backside_0201_vdd_core_count": 4
+  },
+  "components_summary": {
+    "total_footprints": 89,
+    "bom_populated": 82,
+    "total_segments": 1386,
+    "total_vias": 416,
+    "inductor_mpn": "XEL3515-121ME",
+    "co_cap_mpn": "GRM155R60J475ME47D",
+    "co_eff_uF_at_0p9V": 8.6,
+    "qfn_pins": 65,
+    "fmc_pins": 160
+  }
+}

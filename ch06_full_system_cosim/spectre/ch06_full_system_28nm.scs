@@ -1,0 +1,126 @@
+simulator lang=spectre
+global 0
+
+// ============================================================================
+// Chapter 06: Complete VLSI_Shan Closed-Loop System on Real TSMC 28nm BSIM4!
+// Exact Fig. 7 Architecture + Two-Cap Pi-PDN (4.3uF VR cap + 12nH PCB + 8.6uF
+// Board Decap + Pkg L2 + On-Die Decap Cd) + 2-GS/s On-Die Voltage Sensor (6mV/LSB)
+//
+// Reproduces:
+//   - Fig. 8 (Bottom): Off-chip V_O droop 48 mV (Proactive OFF) -> ~5 mV (ON)
+//   - Fig. 9:          On-die 1st droop ~42 mV (~7 LSB, ~10 ns, beyond VR BW)
+//                      On-die 2nd droop ~72 mV (~12 LSB) -> <6 mV (<1 LSB)
+// ============================================================================
+include "$TSMC28_MODEL_FILE" section=pre_simu
+include "$TSMC28_MODEL_FILE" section=ttmacro_mos_moscap
+
+ahdl_include "error_amp_gm.va"
+ahdl_include "slope_ramp.va"
+ahdl_include "pwm_rslatch.va"
+ahdl_include "deadtime_driver.va"
+ahdl_include "ape_cal_dac.va"
+ahdl_include "osc_vsensor_2gs.va"
+
+// ---- VLSI_Shan 28nm System Specs ----
+parameters vin=1.8 vo_ref=0.90 fsw=10M tsw=100n
+parameters l_val=120n r_dcr=0.14 r_route=0.10
+parameters mult_p=800 mult_n=400 t_dead=1.0n
+
+// ---- Multi-Stage Pi-PDN (Two 4.3uF MLCCs = 8.6uF total tightly under SoC + Pkg + On-die) ----
+parameters c_vr=4.3u r_vr=8.0m
+parameters co_true=4.3u rc_true=13.5m l1_true=1.8n rl_true=2.5m
+parameters l2_true=0.45n rp_true=2.5m cd_true=22.0n rd_true=12.0m
+
+// ---- PCMC & Type-II Feedback Loop ----
+parameters ri_sen=0.50 m_a=5.0e6
+parameters gm_ea=200u rz_val=42k cz_val=60p cp_val=2.5p
+parameters vc_init=0.41
+
+// ---- Proactive Feedforward & Converged APE Parameters ----
+parameters k_ff=1.35 t_lead=65n cal_en=0 co_init=4.3u rc_init=13.5m
+parameters i_low=0.10 i_high=0.91 t_step=1.50u t_edge=66n
+// Fast ~10-ns on-die wakeup current spike triggering 1st droop (~42 mV = 7 LSB)
+parameters i_burst=0.25 t_burst_w=7n
+parameters t_stop=5.0u
+
+// ---- Power Rail & 10-MHz Clock ----
+vpvdd (pvdd 0) vsource dc=vin
+vref_src (vref 0) vsource dc=vo_ref
+vclk (clk 0) vsource type=pulse val0=0 val1=vin rise=0.2n fall=0.2n width=10n period=tsw
+
+// ---- Cycle-Accurate Look-Ahead Predicted I_Core[k+1] ----
+v_pred (v_icore_pred 0) vsource type=pwl wave=[
++ 0                     i_low
++ (t_step-t_lead)       i_low
++ (t_step-t_lead+t_edge) i_high
++ t_stop                i_high ]
+
+// ---- True Core Current I_Core(t): 0.81-A / 66-ns step + ~10-ns on-die wakeup burst ----
+v_true_main (v_ic_main 0) vsource type=pwl wave=[
++ 0               i_low
++ t_step          i_low
++ (t_step+t_edge) i_high
++ t_stop          i_high ]
+
+v_true_hf (v_ic_hf 0) vsource type=pwl wave=[
++ 0                       0
++ t_step                  0
++ (t_step+3n)             i_burst
++ (t_step+3n+t_burst_w)   i_burst
++ (t_step+14n+t_burst_w)  0
++ t_stop                  0 ]
+
+e_ic_tot (v_icore_true v_ic_main v_ic_hf 0) vcvs gain=1.0
+
+// ---- 1) Converged Adaptive PDN Emulator (APE) + Feedforward DAC ----
+xape (v_icore_pred vo v_iload_pred v_ff_dac v_co_est v_rc_est v_cal_evt) ape_cal_dac
++ fs_ape=100e6 v_ref=vo_ref v_win=10.5m ri_sen=ri_sen k_ff=k_ff i_base_0=i_low
++ co_init=co_init rc_init=rc_init l1_nom=l1_true rl_nom=rl_true cal_en=cal_en
+
+// ---- 2) Reactive Type-II Feedback + Proactive Feedforward Summing Node ----
+xea (vref vo vc) error_amp_gm gm=gm_ea ro=5M i_max=200u v_min=0.05 v_max=1.65 v_bias=vc_init
+rz_comp (vc vc_z) resistor  r=rz_val
+cz_comp (vc_z 0)  capacitor c=cz_val ic=vc_init
+cp_comp (vc 0)    capacitor c=cp_val ic=vc_init
+e_vc_sum (vc_tot vc v_ff_dac 0) vcvs gain=1.0
+
+// ---- 3) 10-MHz PCMC + Real TSMC 28nm BSIM4 Power Stage ----
+h_isen (v_isen 0) ccvs probe=v_il_sense rm=ri_sen
+xslope (clk v_ramp) slope_ramp vdd=vin fsw=fsw m_a=m_a
+e_sum_sen (v_sen_sum v_isen v_ramp 0) vcvs gain=1.0
+xpwm (clk vc_tot v_sen_sum pwm) pwm_rslatch vdd=vin fsw=fsw t_blank=6n d_max=0.92 t_prop=1.0n
+xdrv (pwm pvdd 0 g_hs g_ls) deadtime_driver vdd=vin t_dead=t_dead t_rf=0.4n r_drv=2.0
+
+mp_hs (sw_die g_hs pvdd pvdd) pch_18_mac l=150n w=20u nf=10 multi=mult_p
+mn_ls (sw_die g_ls 0    0   ) nch_18_mac l=150n w=20u nf=10 multi=mult_n
+r_pkg (sw_die sw) resistor r=r_route
+
+v_il_sense (sw sw_s) vsource dc=0
+l_buck (sw_s l_mid)  inductor l=l_val ic=i_low
+r_ind  (l_mid vo)    resistor r=r_dcr
+
+// ---- 4) Multi-Stage Pi-PDN ----
+cvr_cap (vo cvr_int)  capacitor c=c_vr ic=vo_ref
+rvr_esr (cvr_int 0)   resistor  r=r_vr
+
+v_iload_meas (vo n_l1) vsource dc=0
+l1_pcb (n_l1 n_rl1)   inductor  l=l1_true ic=i_low
+r1_pcb (n_rl1 v_pcb)  resistor  r=rl_true
+co_cap (v_pcb co_int) capacitor c=co_true ic=vo_ref
+rc_esr (co_int 0)     resistor  r=rc_true
+
+l2_pkg (v_pcb n_rp)    inductor  l=l2_true ic=i_low
+r2_pkg (n_rp v_core)   resistor  r=rp_true
+cd_die (v_core cd_int) capacitor c=cd_true ic=vo_ref
+rd_esr (cd_int 0)      resistor  r=rd_true
+
+g_core_load (v_core 0 v_icore_true 0) vccs gm=1.0
+
+// ---- 5) 2-GS/s On-Die Oscillator-Based Voltage Sensor (6 mV / LSB, Fig. 9!) ----
+xsens (v_core vsens_code) osc_vsensor_2gs fs_sens=2.0e9 v_nom=vo_ref lsb_v=6.0e-3 code_nom=175.0
+
+ic vo=vo_ref v_pcb=vo_ref v_core=vo_ref cvr_int=0 co_int=0 cd_int=0 vc=vc_init vc_z=vc_init
+
+save vo v_pcb v_core vsens_code vc vc_tot v_ff_dac v_iload_pred v_il_sense:p v_iload_meas:p v_icore_true
+
+tran1 tran stop=t_stop maxstep=1n errpreset=moderate

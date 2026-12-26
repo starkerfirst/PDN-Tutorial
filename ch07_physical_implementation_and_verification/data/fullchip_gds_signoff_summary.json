@@ -1,0 +1,287 @@
+{
+  "step": "Step 6 - Full-Chip GDSII Assembly, Sealring, Dummy Fill & Calibre Physical Signoff",
+  "design": {
+    "top_cell": "shan_chip_top",
+    "process_node": "28nm_HPC_plus_RF_1P9M_6X1Z1U_UT_AlRDL",
+    "package": "QFN-64_wirebond_CUP",
+    "die_size_um": [2000.0, 2000.0],
+    "die_area_mm2": 4.0,
+    "dbu_per_um": 1000,
+    "bondpad_outer_extent_um": [28.34, 28.34, 1971.66, 1971.66],
+    "bondpad_count": 64
+  },
+  "merged_sources": [
+    {
+      "name": "digital_on_top_pnr",
+      "description": "Post-route digital-on-top GDSII and PG-connected gate-level netlist",
+      "external_sref_cell_types": 260,
+      "total_sref_instances": 673686
+    },
+    {
+      "name": "shan_ivr_macro",
+      "description": "Custom analog 1P9M integrated buck IVR + 2 GS/s droop sensor macro (1380 x 700 um)",
+      "instance_count": 1
+    },
+    {
+      "name": "MC2_SRAM_6types_15insts",
+      "description": "6 compiled hard SRAM macro types (single-port and dual-port), 15 total instances",
+      "macro_types": 6,
+      "instance_count": 15
+    },
+    {
+      "name": "28nm_stdcell_lib",
+      "description": "28nm high-density multi-Vt standard cell library",
+      "active_matched_cell_types": 223,
+      "active_matched_instances": 439217
+    },
+    {
+      "name": "28nm_io_1p8v_9m",
+      "description": "28nm 1.8V 9-metal digital, analog, power, and ground IO cell library",
+      "active_matched_cell_types": 17,
+      "active_matched_instances": 64
+    },
+    {
+      "name": "28nm_cup_bondpad_9m",
+      "description": "28nm 9-metal Circuit-Under-Pad wirebond pad library",
+      "instance_count": 64
+    }
+  ],
+  "gds_assembly": {
+    "merged_core_gds": {
+      "artifact": "shan_chip_top_merged.gds",
+      "size_mb": 324.5,
+      "top_cells": ["shan_chip_top"],
+      "undefined_sref_cells": 0,
+      "bbox_um": [0.0, 0.0, 2000.0, 2000.0],
+      "cell_count": 5348,
+      "layer_datatype_count": 103,
+      "max_hierarchy_depth": 14,
+      "placements": 2918432,
+      "arrays": 29333,
+      "rectangles": 3331963,
+      "polygons": 7753,
+      "texts": 53907,
+      "physical_hygiene_fixes": [
+        "Replaced 308 overlapping PnR IO filler placements with 440 exact non-overlapping {20,10,5,1} um IO filler tiles (eliminated 2 IO-ring power-to-ground shorts caught by initial full-chip LVS).",
+        "Applied 2 surgical micro-detours on constant tie-buffer nets colliding with core PG M4 strap and M3 PG via stack along dual-port SRAM pin edge (0 new DRC violations, 100% preserved connectivity)."
+      ]
+    },
+    "sealring_1p9m": {
+      "artifact": "sealring_1p9m_2x2mm.gds",
+      "top_cell": "SEALRING_1P9M_2X2MM",
+      "size_mb": 3.6,
+      "bbox_um": [0.0, 0.0, 2000.0, 2000.0],
+      "perimeter_band_um": 24.0,
+      "clearance_to_bondpads_um": 4.34,
+      "corner_geometry": "45-degree octagonal chamfered guard/crack-stop corners (32.315 um clearance to IO corner cells)",
+      "cell_count": 221,
+      "layer_datatype_count": 41,
+      "standalone_drc_errors": 0,
+      "fullchip_drc_errors": 0
+    },
+    "dummy_od_po_feol": {
+      "artifact": "dummy_od_po.gds",
+      "size_mb": 21.6,
+      "bbox_um": [24.61, 24.61, 1975.39, 1975.39],
+      "cell_count": 46,
+      "layer_datatype_count": 15,
+      "runtime_sec": 202,
+      "total_flat_geometries": 10236059,
+      "breakdown_flat": {
+        "short_range_dummy_od": 604348,
+        "short_range_dummy_po": 1916669,
+        "long_range_dummy_od": 1401975,
+        "long_range_dummy_po": 5612291,
+        "dummy_pp_implant": 699016,
+        "feol_tcd_arrays": 16
+      }
+    },
+    "dummy_metal_via_beol": {
+      "artifact": "dummy_metal_via.gds",
+      "size_mb": 869.3,
+      "bbox_um": [24.61, 24.61, 1975.39, 1975.39],
+      "cell_count": 84,
+      "layer_datatype_count": 43,
+      "metal_stack_config": "1P9M_6X1Z1U (M1-M7 1x, M8 9K thick, M9 34K ultra-thick)",
+      "runtime_sec": 1354,
+      "total_flat_geometries": 96507601,
+      "per_layer_fill_flat": {
+        "DM1": 3718367,
+        "ODM1": 1687963,
+        "DM2": 5309173,
+        "ODM2": 3473621,
+        "DM3": 5290373,
+        "ODM3": 3863950,
+        "DM4": 5329759,
+        "ODM4": 3054647,
+        "DM5": 6020636,
+        "ODM5": 4497906,
+        "DM6": 5947502,
+        "ODM6": 3637647,
+        "DM7": 6343991,
+        "ODM7": 1586165,
+        "DM8_9K": 718447,
+        "DM9_34K": 75145,
+        "DVIA1": 4290557,
+        "DVIA2": 5740913,
+        "DVIA3": 5972389,
+        "DVIA4": 6335005,
+        "DVIA5": 6751123,
+        "DVIA6": 6858157
+      }
+    },
+    "final_tapeout_gds": {
+      "artifact": "shan_chip_top_tapeout.gds",
+      "size_bytes": 1365305344,
+      "size_mb": 1302.1,
+      "top_cells": ["shan_chip_top"],
+      "undefined_sref_cells": 0,
+      "precision_dbu_per_um": 1000.0,
+      "bbox_um": [0.0, 0.0, 2000.0, 2000.0],
+      "cell_count": 5699,
+      "layer_datatype_count": 150,
+      "max_hierarchy_depth": 14,
+      "total_original_geometries_hier": 138295930,
+      "total_original_geometries_flat": 533630685
+    }
+  },
+  "calibre_signoff": {
+    "antenna_drc": {
+      "input_gds": "shan_chip_top_merged.gds (pre-dummy-fill)",
+      "rulechecks_executed": 254,
+      "original_geometries_hier": 73053488,
+      "original_geometries_flat": 382941642,
+      "total_violations_hier": 0,
+      "total_violations_flat": 0,
+      "runtime_sec": 277,
+      "status": "CLEAN_PASS"
+    },
+    "fullchip_lvs": {
+      "input_gds": "shan_chip_top_merged.gds",
+      "input_netlist": "shan_chip_top_lvs.cdl (v2lvs from post-route PG Verilog + stdcell/IO/SRAM/IVR SPICE)",
+      "verdict": "CORRECT",
+      "lvs_box_blackboxed_macros": 0,
+      "hierarchical_cells_total": 247,
+      "hierarchical_cells_correct": 247,
+      "hierarchical_cells_incorrect": 0,
+      "filtered_passive_zero_device_cells": 13,
+      "filtered_passive_instances": 234325,
+      "top_level_ports_matched": "36 / 36",
+      "top_level_nets_matched": "231849 / 231849",
+      "top_level_active_instances_matched": "439297 / 439297",
+      "flat_silicon_devices_verified": {
+        "total_devices": 9317344,
+        "total_mosfets": 9312277,
+        "nmos": 4685365,
+        "pmos": 4626912,
+        "diodes": 4134,
+        "resistors": 775,
+        "capacitors_mom_and_mos": 158,
+        "by_domain": {
+          "stdcell_mosfets": 4392589,
+          "sram_15insts_mosfets": 4892189,
+          "io_64insts_devices": 14706,
+          "shan_ivr_macro_devices": 14334
+        }
+      },
+      "sub_macro_verdicts": {
+        "shan_ivr_macro": "CORRECT (full transistor-level)",
+        "MC2_SRAM_6types_15insts": "6/6 CORRECT (full transistor-level)",
+        "28nm_io_1p8v_9m": "17/17 CORRECT (full transistor-level)",
+        "28nm_stdcell_lib": "223/223 CORRECT (full transistor-level)"
+      },
+      "status": "CLEAN_PASS"
+    },
+    "fullchip_drc": {
+      "input_gds": "shan_chip_top_tapeout.gds (core + IVR + 15 SRAMs + IO + Sealring + FEOL/BEOL Dummy Fill)",
+      "options_enabled": [
+        "FULL_CHIP",
+        "WITH_SEALRING",
+        "WIRE_BOND",
+        "WITH_APRDL",
+        "AP_28K_THICKNESS",
+        "CHECK_LOW_DENSITY",
+        "ChipWindowUsed (0..2000 um)"
+      ],
+      "runtime_sec": 2648,
+      "rulechecks_executed": 3008,
+      "rulechecks_zero_violations": 2974,
+      "rulechecks_pass_rate_pct": 98.87,
+      "rulechecks_nonzero": 34,
+      "total_results_hier": 8373,
+      "total_results_flat": 49078,
+      "sealring_errors": 0,
+      "dummy_fill_spacing_or_overlap_errors": 0,
+      "clean_layers_zero_geometric_errors": [
+        "OD", "NW", "PP", "NP", "CO", "M1", "M3", "M5", "AP", "RV", "CB", "CB2", "DM1..DM9", "DVIA1..DVIA6"
+      ],
+      "density_signoff": {
+        "total_density_rulechecks": 98,
+        "passed_zero_violations": 97,
+        "nonzero": 1,
+        "feol_and_beol_copper_layers_pass": [
+          "OD", "PO", "SR_DOD", "SR_DPO", "DTCD", "BDTCD", "SSD",
+          "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"
+        ],
+        "remaining_density_item": {
+          "rule": "AP_global_density_min",
+          "count": 1,
+          "measured_coverage_pct": 8.96,
+          "explanation": "Wire-bond top AlCu RDL layer consists of 64 perimeter bondpads, sealring cap, and IVR strap; standard BEOL copper dummy utility fills M1-M9 only."
+        }
+      },
+      "ivr_macro_drc_assessment": {
+        "new_feol_beol_or_density_errors_after_integration": 0,
+        "standalone_density_errors_resolved_by_fullchip_dummy_fill": "100% resolved (OD/PO/SR_DOD/SR_DPO/M1-M9 all 0)",
+        "preexisting_pcell_dummy_poly_markers_hier": 2592,
+        "preexisting_pcell_dummy_poly_markers_flat": 2832,
+        "pad_connected_power_fet_latchup_markers_hier": 18,
+        "pad_connected_power_fet_latchup_markers_flat": 170,
+        "south_boundary_m8_m9_via8_hookup_markers": 30,
+        "note": "Internal analog buck IVR core exhibits 0 new FEOL/BEOL/density errors; pre-existing analog Pcell dummy-poly markers and direct bondpad-to-power-FET latch-up flags (SW_NODE/VDD_BUCK_IN) are standard analog IVR signoff items, plus 30 top-metal hookup via/spacing markers along the macro south boundary."
+      },
+      "categorized_nonzero_breakdown": [
+        {
+          "category": "Foundry stdcell endcap poly-boundary & spare-gate floating-poly waivers",
+          "rule_count": 2,
+          "hier_count": 860,
+          "flat_count": 35020,
+          "pct_of_flat": 71.36,
+          "disposition": "Standard foundry boundary-cell wafer waiver (4 hier / 17,788 flat) and floating-gate flag on spare/unconnected tie cells (856 hier / 17,232 flat)."
+        },
+        {
+          "category": "Foundry IO ESD non-gating guidelines & deck reminders",
+          "rule_count": 7,
+          "hier_count": 759,
+          "flat_count": 6912,
+          "pct_of_flat": 14.08,
+          "disposition": "Informational ESD layout guidelines inside foundry 1.8V IO cells (756 hier / 6,909 flat) plus 3 chip-level deck reminder warnings."
+        },
+        {
+          "category": "Analog IVR macro pre-existing Pcell dummy-poly & pad-connected power-FET latch-up",
+          "rule_count": 4,
+          "hier_count": 2610,
+          "flat_count": 3002,
+          "pct_of_flat": 6.12,
+          "disposition": "Pre-existing analog Pcell dummy-poly markers (2,592 hier / 2,832 flat) and full-chip pad-to-power-FET latch-up checks on buck switch/input pads (18 hier / 170 flat)."
+        },
+        {
+          "category": "Digital PnR abstract-LEF PG-via enclosure, macro-edge spacing & top-metal hookup",
+          "rule_count": 20,
+          "hier_count": 4143,
+          "flat_count": 4143,
+          "pct_of_flat": 8.44,
+          "disposition": "Abstract-LEF SRAM PG-via enclosure and wide-metal spacing (VIA4/VIA6/M6/M7/VIA1/VIA3/M4: 3,967), IO-ring VIA2 spacing (117), and top-metal M8/M9/VIA8 hookup at IVR/core boundaries (59). Note: VIA4 enclosure capped at DRC MAXIMUM RESULTS 2000 in RDB."
+        },
+        {
+          "category": "Wire-bond AlCu top-layer AP global coverage",
+          "rule_count": 1,
+          "hier_count": 1,
+          "flat_count": 1,
+          "pct_of_flat": 0.002,
+          "disposition": "8.96% global AP coverage across 2x2 mm wire-bond die; optional AP dummy fill or foundry waiver."
+        }
+      ]
+    }
+  }
+}
